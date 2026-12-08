@@ -33,6 +33,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
   },
   twitter: { card: "summary_large_image" },
+  verification: { google: "PlfUJE_NtELNnSy9OlUGlE_t70PTRVWndOAL-AAvN7Y" },
 };
 
 export const viewport: Viewport = {
