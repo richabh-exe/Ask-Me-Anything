@@ -40,7 +40,7 @@ On Vercel, add the same variables in Project Settings → Environment Variables,
 | `/hi` | The landing page in Hindi at its own URL, paired with `/` through hreflang (§12). |
 | `/guides` | Hub for the content pages: `/alternatives/{ngl,tellonym,curiouscat}`, `/guides/…`, `/use-cases/{town-hall,classroom}`, `/ideas/story-questions` and Hindi versions under `/hi/…`. All prerendered from `lib/content`. |
 | `/admin` | This week's numbers and a UTM link builder, for Clerk users listed in `ADMIN_USER_IDS`. |
-| `/api/health` | 200 when the app can reach Postgres, 503 when it can't. For the uptime monitor. |
+| `/api/health` | 200 when the app is serving; doesn't touch Postgres, so a 5-minute monitor lets Neon sleep. `?db=1` also checks Postgres and answers 503 when it can't reach it; monitor that hourly. |
 | `/robots.txt`, `/sitemap.xml` | Crawl rules, and a sitemap of the homepage, guides and only the ask pages that pass the indexing gate. |
 
 ## Design

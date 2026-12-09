@@ -59,7 +59,7 @@ Ticked items are done and live in this change. Unticked items need your accounts
 - [x] PostHog relayed through `/chai` on our own domain so blockers don't drop events, India time and Monday weeks, internal users left out of the launch charts → [details](./setup-accounts.md#posthog)
 - [x] `/admin` numbers page, open to the founder's account, and [saved SQL](./weekly-review.sql)
 - [x] `/api/health` for the uptime monitor
-- [ ] UptimeRobot watching `/`, `/@demo` and `/api/health` → [steps](./setup-accounts.md#uptime-monitor)
+- [ ] UptimeRobot watching `/`, `/@demo` and `/api/health` every 5 minutes, and `/api/health?db=1` hourly → [steps](./setup-accounts.md#uptime-monitor)
 - [x] Error tracking in PostHog for browser and server errors, scrubbed of question and answer text; replaces the optional Sentry item → [details](./setup-accounts.md#posthog)
 - [x] Privacy copy on `/pledge#analytics` names every analytics tool
 
