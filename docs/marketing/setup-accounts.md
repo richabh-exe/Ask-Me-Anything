@@ -66,9 +66,10 @@ PostHog error tracking replaces the optional Sentry item. Read errors in PostHog
 
 1. Create a free account at uptimerobot.com (or Better Stack).
 2. Add three HTTP(s) monitors at 5-minute intervals: `https://poocho.vercel.app/`, `https://poocho.vercel.app/@demo` and `https://poocho.vercel.app/api/health`.
-3. Alert to your email and, if you use it, Telegram.
+3. Add a fourth monitor at a **60-minute** interval: `https://poocho.vercel.app/api/health?db=1`.
+4. Alert to your email and, if you use it, Telegram.
 
-`/api/health` answers 200 when the app can reach the database and 503 when it can't, so a database outage alerts even when the homepage still loads. After Domain day, change the three URLs to poocho.app.
+`/api/health` only says the app is serving; it never touches the database. `/api/health?db=1` also queries the database and answers 503 when it can't reach it, so a database outage alerts even when the homepage still loads. Keep that one hourly: Neon's free compute sleeps after 5 idle minutes, and a 5-minute database check kept it awake all day and used up the month's compute quota by 19 November 2026. After Domain day, change the URLs to poocho.app.
 
 ## The admin numbers page
 
