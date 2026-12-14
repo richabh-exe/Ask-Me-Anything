@@ -28,9 +28,9 @@ export type ShareChannel = "share_sheet" | "download" | "copy";
 interface Events {
   signup_started: { step: "account" };
   signup_completed: { method: "google" | "email" };
-  link_shared: { channel: ShareChannel };
+  link_shared: { channel: ShareChannel; template?: TemplateId; format?: "story" | "feed"; customPhoto?: boolean };
   answer_published: { template: TemplateId; public: boolean };
-  card_shared: { channel: ShareChannel; template: TemplateId };
+  card_shared: { channel: ShareChannel; template: TemplateId; format?: "story" | "feed"; customPhoto?: boolean };
   /** The viral loop: an asker taps "Get your own link". */
   ask_page_cta_clicked: { placement: "after_send" | "unclaimed" | "sample" };
   pwa_installed: Record<string, never>;
@@ -120,6 +120,6 @@ export function forgetHost() {
   void posthog().then((ph) => ph?.reset());
 }
 
-export function shareChannel(outcome: "shared" | "saved" | "cancelled" | "failed"): ShareChannel | null {
-  return outcome === "shared" ? "share_sheet" : outcome === "saved" ? "download" : null;
+export function shareChannel(outcome: "shared" | "saved" | "saved-only" | "cancelled" | "failed"): ShareChannel | null {
+  return outcome === "shared" ? "share_sheet" : outcome === "saved" || outcome === "saved-only" ? "download" : null;
 }

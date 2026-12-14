@@ -1,7 +1,7 @@
 export type LinkMode = "anonymous" | "named" | "choice";
 export type FilterLevel = "relaxed" | "standard" | "strict";
 export type QuestionStatus = "new" | "answered" | "filtered";
-export type TemplateId = "notebook" | "ink" | "haldi" | "margin" | "chalk";
+export type TemplateId = "notebook" | "ink" | "haldi" | "margin" | "chalk" | "aura" | "chrome" | "sunset" | "bloom" | "wave";
 
 export type ModerationCategory =
   | "harassment"

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 import { after, before, beforeEach, describe, it } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { TEMPLATES, cardHeight, inviteSubline, wrapText } from "../lib/story-card";
 import { IDEAS } from "../lib/ideas";
 import { RATE_LIMIT, RATE_WINDOW_MS, RETENTION_MS } from "../lib/limits";
 import * as repo from "../lib/server/repo";
@@ -38,6 +39,32 @@ after(async () => {
 beforeEach(async () => {
   await client.exec("truncate table profiles cascade");
   await repo.createProfile(db, HOST, { ...base, handle: "ananya" });
+});
+
+describe("creator cards", () => {
+  it("round trips all designs on the same answer, including the originals", async () => {
+    await ask("How was the show?");
+    const [q] = await repo.listInbox(db, HOST);
+    for (const {id} of TEMPLATES) {
+      assert.equal(await repo.answerQuestion(db, HOST, q.id, {body:"Loved it!", template:id, isPublic:false}), true);
+      const [saved] = await repo.listInbox(db, HOST);
+      assert.equal(saved.answer?.template, id);
+    }
+  });
+
+  it("matches dimensions and respects the creator’s name settings", () => {
+    assert.equal(cardHeight(), 1920);
+    assert.equal(cardHeight("feed"), 1350);
+    assert.match(inviteSubline("anonymous"), /anonymously/);
+    assert.match(inviteSubline("named"), /with your name/);
+    assert.match(inviteSubline("choice"), /optional/);
+  });
+
+  it("wraps unbroken text without splitting composed characters", () => {
+    const ctx = {measureText: (s:string) => ({width: s.length})} as CanvasRenderingContext2D;
+    assert.deepEqual(wrapText(ctx, "abcdefghi", 3), ["abc","def","ghi"]);
+    assert.deepEqual(wrapText(ctx, "a👋🏽b", 4), ["a","👋🏽","b"]);
+  });
 });
 
 describe("the inbox only ever holds questions people typed", () => {
@@ -81,7 +108,7 @@ describe("the inbox only ever holds questions people typed", () => {
     ["lib", "components", "app"].forEach((dir) => walk(join(process.cwd(), dir)));
     const inserts = files.filter((file) => /\.insert\(\s*questions\s*\)/.test(readFileSync(file, "utf8")));
     assert.deepEqual(
-      inserts.map((f) => f.replace(process.cwd() + "/", "")),
+      inserts.map((f) => relative(process.cwd(), f).split(sep).join("/")),
       ["lib/server/repo.ts"],
     );
     const source = readFileSync(join(process.cwd(), "lib/server/repo.ts"), "utf8");

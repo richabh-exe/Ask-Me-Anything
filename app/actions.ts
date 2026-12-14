@@ -39,7 +39,7 @@ async function askerHash(): Promise<string> {
 // Actions are public HTTP endpoints, so arguments are checked before use.
 const MODES: LinkMode[] = ["anonymous", "named", "choice"];
 const LEVELS: FilterLevel[] = ["relaxed", "standard", "strict"];
-const TEMPLATES: Answer["template"][] = ["notebook", "ink", "haldi", "margin", "chalk"];
+const TEMPLATES: Answer["template"][] = ["notebook", "ink", "haldi", "margin", "chalk", "aura", "chrome", "sunset", "bloom", "wave"];
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
 export type AskReply = Exclude<repo.AskResult, { ok: true }> | { ok: true; supportCard: boolean };

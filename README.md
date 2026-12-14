@@ -29,11 +29,14 @@ On Vercel, add the same variables in Project Settings → Environment Variables,
 
 | Route | Purpose (PRD reference) |
 | --- | --- |
-| `/` | Landing page with a working demo: type a question and it's filtered, folded and passed to the Inbox or Filtered tray. Hindi/English toggle (§13). |
+| `/` | Creator landing page, interactive card gallery, filter demo and Hindi/English toggle. |
 | `/start` | Onboarding: 18+ check that keeps no birth date, Clerk sign-in, handle with live availability, prompt, link mode, filter strictness, then the "Ask me" story card (US-1). |
 | `/sign-in` | Clerk sign-in for returning hosts: Google, or a one-time email link or code. |
 | `/@handle` | Public ask page with the anonymity notice, Named and Asker's-choice modes, personal-details hint, 5 per hour rate limit, Tele-MANAS support card, published answers and a report link (US-2, US-5, §8). |
-| `/inbox` | New, Answered and Filtered tabs, refreshed every 8 seconds while open. Opening a question unfolds it into the answer composer, with 5 card templates and Web Share or save + copy link fallback (US-3, US-4). |
+| `/inbox` | New, Answered and Filtered tabs, refreshed every 8 seconds while open. Opening a question unfolds it into the answer composer, with 10 card templates and Web Share or save + copy link fallback (US-3, US-4). |
+| `/studio` | Try five new card designs, create a session invitation, update the public prompt, preview sample answers and export Stories or feed posts. |
+| `/updates` | Public release history with permanent fragment links and an email action. |
+| `/use-cases/creator-qa` | Walkthrough for a creator’s first Instagram Q&A. |
 | `/settings` | Link mode, filter level, blocked words, pause inbox, JSON/CSV export, and account deletion that removes the Clerk user and every row they own (US-7). |
 | `/pledge` | The Real Questions Pledge, how anonymity works, retention table and community guidelines (§8, §9). |
 | `/@demo` | A sample page, clearly labelled as written by the Poocho team. |
@@ -45,7 +48,7 @@ On Vercel, add the same variables in Project Settings → Environment Variables,
 
 ## Design
 
-The idea comes from the Indian classroom chit (पर्ची): tear a strip from a ruled notebook, write a question, fold it, pass it on. The whole interface uses that vocabulary of ballpoint blue, ruled lines, the red margin and a haldi highlighter. Motion follows the same paper physics: chits are tossed, folded, stamped and unfolded. The full reasoning, tokens and layout sketches are in [`docs/creative/design-plan.md`](./docs/creative/design-plan.md).
+The pink speech bubble, ink outlines and warm paper carry through the creator pages. The folding motion and classic designs retain the original [notebook concept](./docs/creative/design-plan.md).
 
 - **Type:** Anek Devanagari (variable weight and width, from Indian foundry Ek Type) for UI and Hindi, and Kalam for anything handwritten. Both are self-hosted through Fontsource.
 - **Motion:** [Motion](https://motion.dev) for the fold, fly, stamp and shared-layout unfold, plus one CSS scroll-timeline line. Every animation respects `prefers-reduced-motion` (`MotionConfig reducedMotion="user"`) and falls back to crossfades.
@@ -87,6 +90,13 @@ The launch playbook's technical work lives in the app; the marketing material li
 - **Share images.** `lib/og/render.tsx` draws them with Satori in the paper-and-ink style. Satori can't shape Devanagari, so Hindi share images are prerendered in Chromium by `npm run creatives`, which also renders the marketing creatives; dynamic images leave out Devanagari user text rather than garble it.
 - **Analytics.** Vercel Web Analytics and Speed Insights, plus PostHog when `NEXT_PUBLIC_POSTHOG_KEY` is set (`lib/analytics.ts`). Hosts are identified only after sign-up. Asker events are sent from the server with a random ID, no question text is ever a property, and autocapture and session replay are off. Browser and server errors go to PostHog error tracking after `lib/error-scrub.ts` cuts out anything that could be someone's text.
 - **IndexNow.** The key file is in `public/`; publishing an answer on a profile that passes the gate pings IndexNow, but only from production on a non-`vercel.app` domain.
+
+## Creator release
+
+- Apply [0001_creator_cards.sql](./drizzle/0001_creator_cards.sql) through `npm run db:migrate` before deploying this app version. It expands the existing answer style constraint. No rows are rewritten. Verify `NEXT_PUBLIC_SITE_URL` before deploying.
+- Aura is the default for new answers. The five creator designs support 1080 × 1920 and 1080 × 1350. Classic designs retain Story size. The selected template ID is saved with the answer. The crop and any local photo apply to the current export only. Subsequent quick shares use Story size and the bundled art.
+- In PostHog, compare unique creators using `card_shared` and `link_shared` with a template property, grouped by template, format and customPhoto. Exclude copy-only events. A download or share sheet completion does not prove an Instagram post. Default placement can influence adoption.
+- Add new entries to `app/updates/page.tsx` with stable IDs and update the sitemap date. Verify the [launch email](./docs/marketing/creator-update-email.md) links after deployment before sending. Smoke-test the native share sheet and Link sticker on iOS and Android.
 
 ## What's next
 

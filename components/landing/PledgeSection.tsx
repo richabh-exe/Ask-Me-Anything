@@ -19,7 +19,7 @@ export function PledgeSection() {
   const show = inView || reduce;
 
   return (
-    <section aria-labelledby="pledge-title" className="desk relative overflow-hidden px-4 py-20 sm:px-8 md:py-28">
+    <section aria-labelledby="pledge-title" className="relative overflow-hidden border-y-2 border-navy bg-[#ffb5d8] px-4 py-20 sm:px-8 md:py-28">
       <div ref={ref} className="mx-auto max-w-[820px]">
         <div className="paper-shadow md:-rotate-1">
           <div className="torn ruled margin-line on-paper rounded-[4px] bg-white px-6 pt-[4.5rem] pb-12 text-navy [--line:2.25rem] [--margin-x:2.75rem] sm:px-10 md:px-16 md:[--margin-x:4rem]">

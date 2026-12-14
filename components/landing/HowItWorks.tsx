@@ -30,7 +30,7 @@ export function HowItWorks() {
   const host = useSiteHost();
 
   return (
-    <section aria-labelledby="how-title" className="on-paper relative overflow-hidden bg-paper py-20 md:py-28">
+    <section id="how" aria-labelledby="how-title" className="on-paper relative overflow-hidden bg-paper py-20 md:py-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-8">
         <h2 id="how-title" className="max-w-[16ch] text-[clamp(2.2rem,5vw,3.6rem)] font-extrabold tracking-[-0.03em] stretch-wide">
           {t("how.title")}
@@ -79,8 +79,8 @@ export function HowItWorks() {
                 >
                   {n}
                 </span>
-                <div className="paper-shadow mb-5 md:mx-0">
-                  <div className="torn grid aspect-[4/3] place-items-center rounded-[4px] bg-white p-4">
+                <div className="mb-5 md:mx-0">
+                  <div className="grid aspect-[4/3] place-items-center rounded-[24px] border-2 border-navy bg-white p-4">
                     <Illustration step={n} />
                   </div>
                 </div>
@@ -98,14 +98,14 @@ export function HowItWorks() {
   );
 }
 
-const stroke = { stroke: "#13195A", strokeWidth: 2.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const stroke = { stroke: "#19171b", strokeWidth: 2.5, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
 function Illustration({ step }: { step: 1 | 2 | 3 | 4 }) {
   if (step === 1)
     return (
       <svg viewBox="0 0 160 120" className="h-full max-h-[150px] w-full" aria-hidden="true">
-        <rect x="52" y="6" width="58" height="108" rx="10" fill="#2940D9" {...stroke} />
-        <rect x="60" y="62" width="42" height="14" rx="7" fill="#FFD43B" {...stroke} strokeWidth={2} />
+        <rect x="52" y="6" width="58" height="108" rx="10" fill="#9469e5" {...stroke} />
+        <rect x="60" y="62" width="42" height="14" rx="7" fill="#ff95c9" {...stroke} strokeWidth={2} />
         <path d="M66 69h30" {...stroke} strokeWidth={2} />
         <path d="M62 24h26M62 34h36M62 44h20" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity=".8" />
         <path d="M124 40c10 8 12 22 2 34" {...stroke} fill="none" />
@@ -120,8 +120,8 @@ function Illustration({ step }: { step: 1 | 2 | 3 | 4 }) {
         <path d="M22 22 132 14l6 86-110 8z" fill="#fff" {...stroke} />
         <path d="M30 46l100-6M31 64l100-6M32 82l100-6" stroke="#C3CEF3" strokeWidth={2} />
         <path d="M44 22l2 84" stroke="#E8445F" strokeWidth={2} />
-        <path d="M54 40c8-4 14 3 22-1s14 2 22-2M55 58c10-3 18 3 30-1M56 76c6-3 12 2 18 0" stroke="#2940D9" strokeWidth={3} strokeLinecap="round" fill="none" />
-        <rect x="108" y="66" width="30" height="24" rx="5" fill="#FFD43B" {...stroke} />
+        <path d="M54 40c8-4 14 3 22-1s14 2 22-2M55 58c10-3 18 3 30-1M56 76c6-3 12 2 18 0" stroke="#9469e5" strokeWidth={3} strokeLinecap="round" fill="none" />
+        <rect x="108" y="66" width="30" height="24" rx="5" fill="#ff95c9" {...stroke} />
         <path d="M114 66v-6a9 9 0 0 1 18 0v6" {...stroke} fill="none" />
       </svg>
     );
@@ -139,11 +139,11 @@ function Illustration({ step }: { step: 1 | 2 | 3 | 4 }) {
     );
   return (
     <svg viewBox="0 0 160 120" className="h-full max-h-[150px] w-full" aria-hidden="true">
-      <rect x="50" y="4" width="62" height="112" rx="6" fill="#FFD43B" {...stroke} />
+      <rect x="50" y="4" width="62" height="112" rx="6" fill="#ff95c9" {...stroke} />
       <path d="M58 18 104 15l2 30-46 3z" fill="#fff" {...stroke} strokeWidth={2} />
-      <path d="M64 28c8-2 14 1 22-1M64 37c10-2 18 1 28-1" stroke="#2940D9" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+      <path d="M64 28c8-2 14 1 22-1M64 37c10-2 18 1 28-1" stroke="#9469e5" strokeWidth={2.5} strokeLinecap="round" fill="none" />
       <path d="M60 62h42M60 72h36M60 82h40" {...stroke} strokeWidth={4} />
-      <rect x="60" y="96" width="42" height="11" rx="5.5" fill="#13195A" />
+      <rect x="60" y="96" width="42" height="11" rx="5.5" fill="#19171b" />
       <path d="M128 30l5-10M136 40l10-4M126 48l12 4" {...stroke} />
     </svg>
   );

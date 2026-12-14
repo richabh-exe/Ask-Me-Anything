@@ -9,6 +9,9 @@ export function SiteFooter() {
   const hi = locale === "hi" ? "/hi" : "";
   // Hindi readers get the Hindi version where one exists.
   const guides = [
+    { href: "/use-cases/creator-qa", label: hi ? "क्रिएटर गाइड" : "Your first creator Q&A" },
+    { href: "/studio", label: hi ? "कार्ड स्टूडियो" : "Card studio" },
+    { href: "/updates", label: hi ? "नया क्या है" : "What’s new" },
     { href: `${hi}/guides/anonymous-questions-instagram-story`, label: t("footer.instagram") },
     { href: `${hi}/alternatives/ngl`, label: t("footer.ngl") },
     { href: `${hi}/guides/are-anonymous-question-apps-safe`, label: t("footer.safety") },

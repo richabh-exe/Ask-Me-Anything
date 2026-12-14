@@ -1,28 +1,27 @@
-/** The mark is a folded chit with a hand-drawn question mark on it. */
-export function LogoMark({ className = "", tone = "paper" }: { className?: string; tone?: "paper" | "ink" }) {
-  const paper = tone === "paper" ? "#FFFFFF" : "#2940D9";
-  const stroke = tone === "paper" ? "#13195A" : "#FFFFFF";
+export function LogoMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <path d="M6 9.5 31.5 6l2.5 24.5L8.5 34z" fill={paper} stroke="#13195A" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M24 6.9 31.5 6l.9 8.4z" fill="#FFD43B" stroke="#13195A" strokeWidth="2.4" strokeLinejoin="round" />
+    <svg viewBox="0 0 44 44" className={className} aria-hidden="true">
       <path
-        d="M15.6 16.4c.4-2.9 2.6-4.4 5.2-4.1 2.6.3 4.2 2.3 3.9 4.6-.3 2.4-2.6 3.2-4 4.3-.9.7-1.1 1.5-1.1 2.6"
-        fill="none"
-        stroke={stroke}
-        strokeWidth="2.6"
-        strokeLinecap="round"
+        d="M22 3C10 3 2 10 2 20c0 6 3 11 9 14l-2 8 11-5c13 1 22-6 22-17S33 3 22 3Z"
+        fill="#ff91c8"
+        stroke="#19171b"
+        strokeWidth="2.8"
+        strokeLinejoin="round"
       />
-      <circle cx="19.5" cy="27.4" r="1.7" fill={stroke} />
+      <g fill="#19171b">
+        <ellipse cx="16.5" cy="17" rx="1.85" ry="3.6" />
+        <ellipse cx="27" cy="17" rx="1.85" ry="3.6" />
+      </g>
+      <path d="M14 24q7.5 9 16-1" stroke="#19171b" strokeWidth="2.8" fill="none" strokeLinecap="round" />
     </svg>
   );
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <LogoMark className="h-8 w-8 -rotate-6" />
-      <span className="stretch-wide text-[1.45rem] leading-none font-extrabold tracking-[-0.02em]">poocho</span>
+    <span className={`flex items-center gap-1.5 ${className}`}>
+      <LogoMark className="size-7 min-[375px]:size-9 -rotate-6 sm:size-11" />
+      <span className="pt-1 text-[1.5rem] min-[375px]:text-[1.95rem] leading-none font-extrabold tracking-[-.045em] stretch-semi sm:text-[2.35rem]">poocho</span>
     </span>
   );
 }

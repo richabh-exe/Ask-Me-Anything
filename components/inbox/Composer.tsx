@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
+import { StylePicker, useDesign } from "@/components/story/StylePicker";
 import { StoryCanvas } from "@/components/story/StoryCanvas";
 import { useShareCard } from "@/components/story/useShareCard";
 import { Button } from "@/components/ui/Button";
@@ -12,10 +13,10 @@ import { shareChannel, track } from "@/lib/analytics";
 import { MAX_ANSWER } from "@/lib/limits";
 import { downloadBlob } from "@/lib/share";
 import { askUrl, displayHost } from "@/lib/site";
-import { drawAnswerCard, renderToBlob, TEMPLATES, type CardContent } from "@/lib/story-card";
+import { drawAnswerCard, renderToBlob, type CardContent } from "@/lib/story-card";
 import { timeAgo } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
-import type { Profile, Question, TemplateId } from "@/lib/types";
+import type { Profile, Question } from "@/lib/types";
 
 /*
  * The answer composer. The question chit unfolds out of the inbox list
@@ -31,10 +32,11 @@ export function Composer({ question, profile, onClose }: { question: Question; p
   const panelRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLTextAreaElement>(null);
   const [answer, setAnswer] = useState(question.answer?.body ?? "");
-  const [template, setTemplate] = useState<TemplateId>(question.answer?.template ?? "ink");
+  const design = useDesign(question.answer?.template);
+  const { template, format, photo } = design;
   const [isPublic, setIsPublic] = useState(question.answer?.isPublic ?? true);
   const [working, setWorking] = useState(false);
-  const ids = { title: useId(), answer: useId(), tpl: useId() };
+  const ids = { title: useId(), answer: useId() };
 
   const content: CardContent = {
     question: question.body,
@@ -42,7 +44,7 @@ export function Composer({ question, profile, onClose }: { question: Question; p
     handle: profile.handle,
     host: displayHost(),
     askerName: question.askerName,
-    template,
+    template, format,
   };
 
   useEffect(() => {
@@ -158,29 +160,7 @@ export function Composer({ question, profile, onClose }: { question: Question; p
               {answer.length}/{MAX_ANSWER}
             </p>
 
-            <p id={ids.tpl} className="mt-4 font-semibold">
-              Card style
-            </p>
-            <div role="radiogroup" aria-labelledby={ids.tpl} className="mt-2 flex flex-wrap gap-2">
-              {TEMPLATES.map((tpl) => {
-                const checked = tpl.id === template;
-                return (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={checked}
-                    onClick={() => setTemplate(tpl.id)}
-                    className={`inline-flex h-10 items-center gap-2 rounded-full border-2 border-navy pr-3.5 pl-1 text-[0.95rem] font-semibold ${
-                      checked ? "bg-white shadow-[0_3px_0_var(--color-navy)]" : "hover:bg-white/70"
-                    }`}
-                  >
-                    <span className="h-6 w-6 rounded-full border-2 border-navy" style={{ background: tpl.swatch }} />
-                    {tpl.name}
-                  </button>
-                );
-              })}
-            </div>
+            <StylePicker design={design} classics/>
 
             <label className="mt-6 flex cursor-pointer items-start gap-3">
               <input
@@ -223,8 +203,9 @@ export function Composer({ question, profile, onClose }: { question: Question; p
 
           <div className="md:sticky md:top-6 md:self-start">
             <div className="mx-auto w-[min(70vw,260px)] overflow-hidden rounded-[14px] border-2 border-navy bg-white md:w-full">
-              <StoryCanvas kind="answer" resolution={0.5} content={content} label={`Story card preview. ${question.body} ${answer}`} />
+              <StoryCanvas kind="answer" photo={photo} resolution={0.5} content={content} label={`Story card preview. ${question.body} ${answer}`} />
             </div>
+            <p className="mt-3 text-center text-sm text-navy-soft">Sharing or downloading also saves your answer {isPublic ? "on your public page" : "privately"}. Re-sharing from the inbox uses the Story size and original background.</p>
             <div className="mt-5 grid gap-3">
               <Button
                 variant="ink"
@@ -232,15 +213,15 @@ export function Composer({ question, profile, onClose }: { question: Question; p
                 onClick={async () => {
                   if (!requireAnswer()) return;
                   setWorking(true);
-                  void save();
+                  void save().then(ok => { if (!ok) toast("Your answer didn’t save in Poocho.", "warn"); });
                   const channel = shareChannel(
-                    await shareCard((ctx) => drawAnswerCard(ctx, content), `poocho-${profile.handle}-answer.png`, askUrl(profile.handle)),
+                    await shareCard((ctx) => drawAnswerCard(ctx, content, 1, photo), `poocho-${profile.handle}-answer.png`, askUrl(profile.handle), template, format),
                   );
-                  if (channel) track("card_shared", { channel, template });
+                  if (channel) track("card_shared", { channel, template, format, customPhoto: Boolean(photo) });
                   setWorking(false);
                 }}
               >
-                <IconShare /> Share to story
+                <IconShare /> {format === "feed" ? "Share post" : "Share to story"}
               </Button>
               <Button
                 variant="paper"
@@ -248,10 +229,10 @@ export function Composer({ question, profile, onClose }: { question: Question; p
                 onClick={async () => {
                   if (!requireAnswer()) return;
                   setWorking(true);
-                  void save();
+                  void save().then(ok => { if (!ok) toast("Your answer didn’t save in Poocho.", "warn"); });
                   try {
-                    downloadBlob(await renderToBlob((ctx) => drawAnswerCard(ctx, content)), `poocho-${profile.handle}-answer.png`);
-                    track("card_shared", { channel: "download", template });
+                    downloadBlob(await renderToBlob((ctx) => drawAnswerCard(ctx, content, 1, photo), format, template), `poocho-${profile.handle}-answer.png`);
+                    track("card_shared", { channel: "download", template, format, customPhoto: Boolean(photo) });
                     toast("Image saved.", "success");
                   } catch {
                     toast("The image couldn't be created. Try again.", "warn");
@@ -262,6 +243,7 @@ export function Composer({ question, profile, onClose }: { question: Question; p
                 <IconDownload /> Save image
               </Button>
               <Button
+                disabled={working}
                 variant="haldi"
                 onClick={async () => {
                   if (!requireAnswer()) return;

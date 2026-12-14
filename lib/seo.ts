@@ -9,9 +9,9 @@ export const BRAND = {
   name: "Poocho",
   tagline: "Get asked anything, only by real people",
   description:
-    "Share one link on your story. People ask anonymously, Poocho filters cruel questions before you see them, and your answers become story cards. No fake questions, ever.",
-  /** Ballpoint blue, the theme colour and the share-image field. */
-  color: "#2940D9",
+    "Get an anonymous Q&A link for your Instagram bio or Stories. Filter questions, design creator invites and turn answers into shareable Story cards and feed posts.",
+  /** Purple ink, the theme colour and the share-image field. */
+  color: "#6234bd",
 } as const;
 
 /*
@@ -66,7 +66,7 @@ export function siteGraph() {
         "@id": `${url}#organization`,
         name: BRAND.name,
         url,
-        logo: absoluteUrl("/brand/logo.png"),
+        logo: absoluteUrl("/brand/poocho-mark.png"),
         ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
       },
       {

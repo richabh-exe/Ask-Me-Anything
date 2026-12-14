@@ -1,16 +1,16 @@
 /*
- * Clerk's sign-in screens, dressed in Poocho's notebook palette so signing in
+ * Clerk's sign-in screens, dressed in Poocho's creator palette so signing in
  * doesn't feel like leaving the product.
  */
 export const clerkAppearance = {
   variables: {
-    colorPrimary: "#2940D9",
-    colorForeground: "#13195A",
-    colorMutedForeground: "#4A5089",
+    colorPrimary: "#6234bd",
+    colorForeground: "#19171b",
+    colorMutedForeground: "#504c57",
     colorBackground: "#FFFFFF",
     colorInput: "#FFFFFF",
-    colorInputForeground: "#13195A",
-    colorNeutral: "#13195A",
+    colorInputForeground: "#19171b",
+    colorNeutral: "#19171b",
     colorDanger: "#C42A46",
     colorSuccess: "#0E8A5C",
     fontFamily: '"Anek Devanagari Variable", "Anek Devanagari", ui-sans-serif, system-ui, sans-serif',

@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 /*
  * Share images (1200 × 630) for WhatsApp, Instagram DMs, X and LinkedIn. They
- * use the same vocabulary as the site: the blue desk with its faint grid, a
+ * use the same vocabulary as the site: the purple desk with its faint grid, a
  * torn notebook chit with the red margin, Anek for type and Kalam for anything
  * handwritten. Satori can't read variable or woff2 fonts, so static woff cuts
  * of both families live in assets/og (SIL Open Font License).
@@ -15,12 +15,12 @@ import type { ReactNode } from "react";
 export const OG_SIZE = { width: 1200, height: 630 };
 
 const C = {
-  ink: "#2940D9",
-  navy: "#13195A",
+  ink: "#6234bd",
+  navy: "#19171b",
   paper: "#FFFFFF",
-  rule: "#C3CEF3",
+  rule: "#e0d8ed",
   margin: "#E8445F",
-  haldi: "#FFD43B",
+  haldi: "#ffdb57",
 };
 
 /* Cached so the build can prerender every image that doesn't read the database. */
@@ -74,17 +74,10 @@ function Grid() {
 
 function Mark({ size = 56 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" style={{ transform: "rotate(-6deg)" }}>
-      <path d="M6 9.5 31.5 6l2.5 24.5L8.5 34z" fill="#FFFFFF" stroke="#13195A" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M24 6.9 31.5 6l.9 8.4z" fill="#FFD43B" stroke="#13195A" strokeWidth="2.4" strokeLinejoin="round" />
-      <path
-        d="M15.6 16.4c.4-2.9 2.6-4.4 5.2-4.1 2.6.3 4.2 2.3 3.9 4.6-.3 2.4-2.6 3.2-4 4.3-.9.7-1.1 1.5-1.1 2.6"
-        fill="none"
-        stroke="#13195A"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <circle cx="19.5" cy="27.4" r="1.7" fill="#13195A" />
+    <svg width={size} height={size} viewBox="0 0 44 44">
+      <path d="M22 3C10 3 2 10 2 20c0 6 3 11 9 14l-2 8 11-5c13 1 22-6 22-17S33 3 22 3Z" fill="#ff91c8" stroke="#19171b" strokeWidth="2.8" strokeLinejoin="round"/>
+      <g fill="#19171b"><ellipse cx="16.5" cy="17" rx="1.85" ry="3.6"/><ellipse cx="27" cy="17" rx="1.85" ry="3.6"/></g>
+      <path d="M14 24q7.5 9 16-1" stroke="#19171b" strokeWidth="2.8" fill="none" strokeLinecap="round"/>
     </svg>
   );
 }
@@ -148,46 +141,9 @@ const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0
 
 /* ── the three images ───────────────────────────────────────────────── */
 
-export function homeImage(host: string) {
-  return render(
-    <div style={{ display: "flex", width: "100%", padding: "56px 64px" }}>
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 640 }}>
-        <Wordmark />
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontSize: 92, fontWeight: 800, lineHeight: 0.95, letterSpacing: -3 }}>Get asked anything.</div>
-          <div style={{ fontSize: 64, fontWeight: 500, lineHeight: 1.1, marginTop: 12, color: "rgba(255,255,255,0.9)" }}>Only by real people.</div>
-        </div>
-        <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-          <Sticker>No fake questions, ever</Sticker>
-          <div style={{ fontSize: 26, color: "rgba(255,255,255,0.8)" }}>{host}</div>
-        </div>
-      </div>
-      <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <Chit width={420} rotate={4}>
-          <div style={{ fontSize: 22, fontWeight: 500, color: "#4A5089" }}>Anonymous</div>
-          <div style={{ fontFamily: HAND, fontWeight: 700, fontSize: 40, lineHeight: 1.15, color: C.ink, marginTop: 14 }}>
-            What&apos;s one thing you&apos;d tell your first-year self?
-          </div>
-          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 26 }}>
-            <div
-              style={{
-                display: "flex",
-                background: C.ink,
-                color: C.paper,
-                borderRadius: 999,
-                padding: "10px 26px 6px",
-                fontSize: 26,
-                fontWeight: 800,
-                border: `3px solid ${C.navy}`,
-              }}
-            >
-              Send
-            </div>
-          </div>
-        </Chit>
-      </div>
-    </div>,
-  );
+export async function homeImage() {
+  const image = await readFile(join(process.cwd(), "public/og/creator.png"));
+  return new Response(new Uint8Array(image), { headers: { "Content-Type": "image/png" } });
 }
 
 export function profileImage({

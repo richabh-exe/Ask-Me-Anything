@@ -1,128 +1,140 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 import { StoryCanvas } from "@/components/story/StoryCanvas";
-import { useSiteHost } from "@/lib/client/useSiteHost";
+import { CREATOR_STYLES } from "@/lib/creator-art";
 import { useI18n } from "@/lib/i18n";
-import { TEMPLATES } from "@/lib/story-card";
+import { useSiteHost } from "@/lib/client/useSiteHost";
 
-/*
- * A hand of story cards, fanned like playing cards. Picking a style brings
- * that card to the front. Every card is drawn by the real export renderer.
- */
 export function StoryShowcase() {
-  const { t, locale } = useI18n();
   const host = useSiteHost();
-  const reduce = useReducedMotion();
+  const { t, locale } = useI18n();
   const [active, setActive] = useState(0);
-  const radios = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const select = (index: number, focus = false) => {
-    const next = (index + TEMPLATES.length) % TEMPLATES.length;
-    setActive(next);
-    if (focus) radios.current[next]?.focus();
-  };
-
+  const origin = useRef<number | null>(null);
+  const count = CREATOR_STYLES.length;
+  const hi = locale === "hi";
+  const move = (delta: number) => setActive((index) => (index + delta + count) % count);
+  const style = CREATOR_STYLES[active];
+  const examples = [
+    [t("cards.q"), t("cards.a")],
+    hi ? ["आज किस बात ने हँसाया?", "माँ की पहली रील।"] : ["Last thing that made you smile?", "Mum sent me her first reel."],
+    hi ? ["खाली दिन कैसे बिताओगे?", "चाय, किताब और थोड़ी धूप।"] : ["Your perfect day off?", "A book, a balcony and endless chai."],
+    hi ? ["फिर कहाँ जाओगे?", "गोवा, बारिश में।"] : ["Where would you go back to?", "Goa in the rain. Every time."],
+    hi ? ["नया गाना कब आएगा?", "शुक्रवार की रात!"] : ["When’s the next single dropping?", "Friday at midnight."],
+  ];
   return (
-    <section aria-labelledby="cards-title" className="on-paper overflow-hidden bg-paper-dim py-20 md:py-28">
-      <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-4 sm:px-8 md:grid-cols-[0.9fr_1.1fr]">
-        <div>
-          <h2 id="cards-title" className="max-w-[14ch] text-[clamp(2.2rem,5vw,3.6rem)] font-extrabold tracking-[-0.03em] stretch-wide">
-            {t("cards.title")}
-          </h2>
-          <p className="mt-5 max-w-[38ch] text-[1.15rem] text-navy-soft">{t("cards.body")}</p>
-
-          <p id="cards-pick" className="mt-9 font-semibold">
-            {t("cards.pick")}
-          </p>
-          <div
-            role="radiogroup"
-            aria-labelledby="cards-pick"
-            className="mt-3 flex flex-wrap gap-2.5"
-            onKeyDown={(e) => {
-              if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                e.preventDefault();
-                select(active + 1, true);
-              } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-                e.preventDefault();
-                select(active - 1, true);
-              }
-            }}
-          >
-            {TEMPLATES.map((tpl, i) => {
-              const checked = i === active;
-              return (
-                <button
-                  key={tpl.id}
-                  ref={(el) => {
-                    radios.current[i] = el;
+    <div className="showcase" role="region" aria-label={t("cards.example")}>
+      <div
+        className="deck"
+        onTouchStart={(e) => {
+          origin.current = e.touches[0].clientX;
+        }}
+        onTouchEnd={(e) => {
+          const delta = e.changedTouches[0].clientX - (origin.current ?? 0);
+          if (origin.current !== null && Math.abs(delta) > 48) move(delta < 0 ? 1 : -1);
+          origin.current = null;
+        }}
+      >
+        {CREATOR_STYLES.map((item, i) => {
+          const offset = (i - active + count) % count;
+          const name = hi ? item.hi : item.name;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className="deck-card"
+              data-position={offset === count - 1 ? "left" : offset === 1 ? "right" : offset === 0 ? "front" : "hidden"}
+              aria-label={offset === 0 ? (hi ? "अगला कार्ड" : "Show next card") : name}
+              aria-hidden={offset > 1 && offset !== count - 1}
+              tabIndex={offset === 0 ? 0 : -1}
+              style={{ background: item.swatch }}
+              onClick={() => move(offset || 1)}
+            >
+              {offset < 2 || offset === count - 1 ? (
+                <StoryCanvas
+                  kind="answer"
+                  resolution={0.6}
+                  label={name}
+                  content={{
+                    question: examples[i][0],
+                    answer: examples[i][1],
+                    template: item.id,
+                    handle: "demo",
+                    host,
+                    labels: { anonymous: t("demo.anon"), askedBy: t("ask.askedBy"), askMe: "" },
                   }}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  tabIndex={checked ? 0 : -1}
-                  onClick={() => select(i)}
-                  className={`inline-flex h-11 items-center gap-2 rounded-full border-2 border-navy pr-4 pl-1.5 font-semibold transition-[background-color,box-shadow,transform] ${
-                    checked ? "bg-white shadow-[0_3px_0_var(--color-navy)]" : "bg-transparent hover:bg-white/60"
-                  }`}
-                >
-                  <span className="h-7 w-7 rounded-full border-2 border-navy" style={{ background: tpl.swatch }} />
-                  {locale === "hi" ? tpl.hi : tpl.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="relative mx-auto h-[min(118vw,600px)] w-full max-w-[560px]">
-          {TEMPLATES.map((tpl, i) => {
-            let offset = i - active;
-            if (offset > 2) offset -= TEMPLATES.length;
-            if (offset < -2) offset += TEMPLATES.length;
-            const depth = Math.abs(offset);
-            const front = offset === 0;
-            return (
-              <motion.button
-                key={tpl.id}
-                type="button"
-                tabIndex={-1}
-                aria-hidden={!front}
-                onClick={() => select(i)}
-                className="absolute top-1/2 left-1/2 w-[min(58vw,300px)] -translate-x-1/2 -translate-y-1/2 origin-bottom cursor-pointer"
-                initial={false}
-                animate={{
-                  x: offset * (reduce ? 0 : 74),
-                  y: depth * 14,
-                  rotate: reduce ? 0 : offset * 7,
-                  scale: 1 - depth * 0.07,
-                  opacity: reduce && !front ? 0 : 1,
-                  zIndex: 10 - depth,
-                }}
-                transition={{ type: "spring", stiffness: 260, damping: 26 }}
-                style={{ filter: front ? "drop-shadow(0 24px 34px rgb(19 25 90 / .32))" : "drop-shadow(0 10px 16px rgb(19 25 90 / .2))" }}
-              >
-                <div className="overflow-hidden rounded-[14px] border-2 border-navy bg-white">
-                  <StoryCanvas
-                    kind="answer"
-                    resolution={0.42}
-                    label={`${t("cards.example")}: ${locale === "hi" ? tpl.hi : tpl.name}. ${t("cards.q")} ${t("cards.a")}`}
-                    content={{
-                      question: t("cards.q"),
-                      answer: t("cards.a"),
-                      handle: "you",
-                      host,
-                      template: tpl.id,
-                      labels: { anonymous: t("ask.anonQuestion"), askedBy: t("ask.askedBy"), askMe: locale === "hi" ? "मुझसे पूछो" : "Ask me on" },
-                    }}
-                  />
-                </div>
-              </motion.button>
-            );
-          })}
-          <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 font-hand text-[1.05rem] text-navy-soft">{t("cards.example")}</span>
-        </div>
+                />
+              ) : null}
+            </button>
+          );
+        })}
+        <svg
+          className="deck-stars"
+          viewBox="0 0 92 95"
+          fill="#ffdb4c"
+          stroke="currentColor"
+          strokeWidth="3.5"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M32 7Q34 42 62 46 35 47 30 85 27 49 3 46 29 42 32 7Z" />
+          <path d="M73 3Q74 21 88 23 74 24 72 43 70 26 58 23 71 21 73 3Z" />
+        </svg>
+        <svg className="deck-heart" viewBox="0 0 120 110" aria-hidden="true">
+          <path
+            d="M58 101C48 91 2 61 6 31 10 2 45-1 60 25 80-7 117 8 114 38 111 63 76 90 58 101Z"
+            stroke="currentColor"
+            strokeWidth="4"
+            fill="#ff86bd"
+          />
+          <path d="M58 95C44 82 10 58 11 33M62 29Q72 10 91 11" stroke="#ffbade" strokeWidth="4" strokeLinecap="round" fill="none" />
+          <path d="M37 53Q59 81 82 51" stroke="currentColor" strokeLinecap="round" strokeWidth="5" fill="none" />
+          <ellipse cx="48" cy="42" rx="4" ry="9" />
+          <ellipse cx="70" cy="42" rx="4" ry="9" />
+        </svg>
       </div>
-    </section>
+      <div className="relative z-10 flex items-center justify-center gap-5">
+        {[-1, 1].map((delta) => (
+          <button
+            key={delta}
+            type="button"
+            className={`deck-arrow ${delta === 1 ? "order-last" : ""}`}
+            onClick={() => move(delta)}
+            aria-label={delta < 0 ? (hi ? "पिछला" : "Previous style") : hi ? "अगला" : "Next style"}
+          >
+            <svg
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ transform: delta < 0 ? "rotate(180deg)" : "" }}
+            >
+              <path d="M3 12h18m-8-8 8 8-8 8" />
+            </svg>
+          </button>
+        ))}
+        <div className="flex items-center gap-2">
+          {CREATOR_STYLES.map((item, i) => (
+            <button
+              type="button"
+              key={item.id}
+              aria-label={hi ? item.hi : item.name}
+              aria-pressed={active === i}
+              onClick={() => setActive(i)}
+              className="grid h-10 place-content-center"
+            >
+              <span className={`block h-2.5 rounded-full transition-all ${active === i ? "w-6 bg-navy" : "w-2.5 bg-navy/25"}`} />
+            </button>
+          ))}
+        </div>
+        <span className="sr-only" aria-live="polite">
+          {hi ? style.hi : style.name}. {examples[active].join(" ")}
+        </span>
+      </div>
+    </div>
   );
 }

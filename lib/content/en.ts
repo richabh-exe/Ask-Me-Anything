@@ -22,6 +22,36 @@ const CTA = {
 
 export const EN_PAGES: ContentPage[] = [
   {
+    section: "use-cases",
+    slug: "creator-qa",
+    locale: "en",
+    eyebrow: "Creator guide",
+    title: "How to run your first creator Q&A on Instagram",
+    seoTitle: "Instagram Q&A for creators and Story prompts",
+    description: "Plan a Q&A for a small audience. Pick a specific question prompt, share an Instagram Story invite and turn real replies into a feed post.",
+    published: "2026-12-14",
+    updated: "2026-12-14",
+    lede: "When you have a small audience, it helps to give people a starting point. Build one short session around something your followers have already seen.",
+    body: [
+      { kind: "h2", id: "topic", text: "Give people something specific to ask about" },
+      { kind: "p", text: "Open your last few posts. Look for a comment about a detail you left out, like how you lit a shot or what a trip cost. Use that as the theme for your invitation." },
+      { kind: "chits", items: ["Ask me how I filmed yesterday’s reel", "What do you want to know about my first paid collab?", "Ask me about the gear I actually use", "What did I leave out of my travel vlog?"] },
+      { kind: "h2", id: "invite", text: "Make the invitation easy to answer" },
+      { kind: "steps", items: [
+        { title: "Choose a card", body: "Open [Card studio](/studio) and type your prompt. Try Chrome for a music release or Aura for a personal catch-up. Update your ask page with the same prompt." },
+        { title: "Post the invite", body: "Choose Story and save the image. Copy your Poocho link and paste it into the Instagram Link sticker. Place the sticker in the space marked on the invite. The address printed on a PNG is plain text." },
+        { title: "Set expectations", body: "Tell people when you’ll answer and whether names are optional. Check that your inbox is open. If you want a topic off limits, add the relevant terms to your blocked words." },
+      ] },
+      { kind: "h2", id: "reply", text: "Turn the first question into a conversation" },
+      { kind: "p", text: "Sort your inbox oldest first. Pick a question you can answer in a sentence or two. For a lighting question, you might explain where the window was and why you turned off the ceiling lights. Check the preview for names or details you want to keep private." },
+      { kind: "p", text: "Use the same style on your answer and add the Link sticker again. If a question keeps coming up, open the answer in your inbox, choose Feed and save a 4:5 version for a post. Put your link in your bio and mention it in the caption." },
+      { kind: "h2", id: "next", text: "Pick the next topic" },
+      { kind: "p", text: "Look for a follow-up question that deserves more than a sentence. Make that your next reel and invite questions about it. If the inbox is quiet, try one of the [100 Story prompts](/ideas/story-questions) or ask what people would like to see next." },
+      CTA,
+    ],
+    related: ["/guides/anonymous-questions-instagram-story", "/ideas/story-questions", "/guides/are-anonymous-question-apps-safe"],
+  },
+  {
     section: "alternatives",
     slug: "ngl",
     locale: "en",
@@ -62,7 +92,7 @@ export const EN_PAGES: ContentPage[] = [
         items: [
           "**Your rules.** Choose Relaxed, Standard or Strict filtering, block your own words, or pause your inbox for a day.",
           "**Anonymous, named or their choice.** Decide per link whether askers stay hidden, give a name, or choose for themselves.",
-          "**Story cards.** Five card styles at 1080 × 1920, each with your link on it, so the next question is one tap away.",
+          "**Story cards.** Ten Story styles, including five that also fit a 4:5 feed post. Preview the five new looks in [Card studio](/studio).",
           "**Your data, yours.** Export every question and answer as JSON or CSV, or delete your account and everything in it.",
           "**Hindi and English.** Askers can switch the ask page to Hindi with one tap.",
         ],
@@ -136,7 +166,7 @@ export const EN_PAGES: ContentPage[] = [
           ["What it is", "A social app with profiles, followers and a feed of answers", "One ask link and an inbox. No feed, nothing to scroll"],
           ["Before you see a question", "Word filters and blocking", "Every question is checked first; cruel ones go to a Filtered folder"],
           ["Who asked", "Anonymous or public", "Your choice per link: anonymous, named, or the asker decides"],
-          ["Answers", "Shared to Snapchat and Instagram", "Five 1080 × 1920 story cards, each carrying your link"],
+          ["Answers", "Shared to Snapchat and Instagram", "Ten 1080 × 1920 story cards, each carrying your link"],
           ["Age", "Rated 17+ on the App Store", "18+ for hosts and askers"],
           ["Price", "Free, with in-app purchases", "Free"],
         ],
@@ -269,7 +299,7 @@ export const EN_PAGES: ContentPage[] = [
           { title: "Share your “Ask me” card", body: "Tap **Share to story** on your phone and Poocho opens the share sheet with a 1080 × 1920 card ready. On a computer, save the image instead." },
           { title: "Add a link sticker", body: "In the Instagram story editor, tap the sticker icon, choose **Link**, paste your Poocho link and set the sticker text to something like “ask me anything”." },
           { title: "Post, then wait", body: "Questions arrive in your Poocho inbox. Insults, threats and anyone sharing a phone number go to Filtered first." },
-          { title: "Answer as a story card", body: "Open a question, write your answer, pick one of five card styles and share it back to your story. Each card carries your link, so the next question is one tap away." },
+          { title: "Answer as a story card", body: "Open a question, write your answer, pick one of ten styles and share it back to your Story. Add your link sticker again for the next round." },
         ],
       },
       {

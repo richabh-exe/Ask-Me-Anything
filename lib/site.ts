@@ -1,5 +1,5 @@
 const CONFIGURED = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-const FALLBACK = "https://poocho.app";
+const FALLBACK = "https://poocho.vercel.app";
 
 /** The host shown on cards and links. Set NEXT_PUBLIC_SITE_URL in production. */
 export function siteOrigin(): string {

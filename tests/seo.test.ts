@@ -105,7 +105,7 @@ describe("admin numbers", () => {
 
 describe("guide content", () => {
   const paths = PAGES.map(pagePath);
-  const routes = new Set(["/", "/hi", "/pledge", "/start", "/guides", ...paths]);
+  const routes = new Set(["/", "/hi", "/pledge", "/start", "/studio", "/updates", "/guides", ...paths]);
 
   it("has one page per path", () => {
     assert.equal(new Set(paths).size, paths.length);

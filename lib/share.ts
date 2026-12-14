@@ -1,4 +1,4 @@
-export type ShareOutcome = "shared" | "saved" | "cancelled";
+export type ShareOutcome = "shared" | "saved" | "saved-only" | "cancelled";
 
 export function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -36,8 +36,7 @@ export async function shareImage(blob: Blob, filename: string, link: string): Pr
     }
   }
   downloadBlob(blob, filename);
-  await copyText(link);
-  return "saved";
+  return (await copyText(link)) ? "saved" : "saved-only";
 }
 
 export async function shareLink(url: string, text: string): Promise<"shared" | "copied" | "cancelled" | "failed"> {

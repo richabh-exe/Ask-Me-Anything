@@ -17,12 +17,11 @@ const en = {
   "nav.home": "Poocho home",
   "nav.lang": "हिंदी में देखें",
 
-  "hero.line1": "Get asked anything.",
-  "hero.line2": "Only by real people.",
-  "hero.body":
-    "Share one link on your story. People ask without giving their name, Poocho filters out the cruel stuff before you see it, and your best answers become story cards.",
-  "hero.cta": "Get your link",
-  "hero.secondary": "See a sample page",
+  "hero.line1": "Get asked",
+  "hero.line2": "anything.",
+  "hero.body": "Collect anonymous questions from your audience and turn your answers into beautiful Instagram Stories.",
+  "hero.cta": "Get my link",
+  "hero.secondary": "Try the demo",
   "hero.trust1": "No fake questions, ever",
   "hero.trust2": "No paid hints about who asked",
   "hero.trust3": "18+ only",
@@ -54,8 +53,8 @@ const en = {
     "Every answer becomes a 1080 × 1920 image with your link on it, so the next question is one tap away.",
   "cards.example": "Example card",
   "cards.pick": "Card style",
-  "cards.q": "What's one thing you'd tell your first-year self?",
-  "cards.a": "Talk to the quiet kid in the back row. Join the club you think you're bad at. And sleep, seriously.",
+  "cards.q": "What would you tell your younger self?",
+  "cards.a": "Start before you’re ready.",
 
   "pledge.title": "The Real Questions Pledge",
   "pledge.intro":
@@ -141,12 +140,11 @@ const hi: Record<MessageKey, string> = {
   "nav.home": "Poocho होम",
   "nav.lang": "View in English",
 
-  "hero.line1": "लोग आपसे कुछ भी पूछें।",
-  "hero.line2": "बस असली लोग।",
-  "hero.body":
-    "अपनी स्टोरी पर एक लिंक डालिए। लोग बिना नाम बताए सवाल पूछें, Poocho बुरे सवाल आपके देखने से पहले ही छाँट दे, और आपके बेहतरीन जवाब स्टोरी कार्ड बन जाएँ।",
+  "hero.line1": "लोग पूछें",
+  "hero.line2": "कुछ भी।",
+  "hero.body": "अपने फ़ॉलोअर्स से गुमनाम सवाल लें और जवाबों को खूबसूरत इंस्टाग्राम स्टोरीज़ में बदलें।",
   "hero.cta": "अपना लिंक पाइए",
-  "hero.secondary": "सैंपल पेज देखिए",
+  "hero.secondary": "डेमो देखिए",
   "hero.trust1": "कभी कोई नकली सवाल नहीं",
   "hero.trust2": "किसने पूछा, इसके पैसे वाले हिंट नहीं",
   "hero.trust3": "सिर्फ़ 18+",
@@ -177,8 +175,8 @@ const hi: Record<MessageKey, string> = {
   "cards.body": "हर जवाब 1080 × 1920 की इमेज बन जाता है जिस पर आपका लिंक होता है, ताकि अगला सवाल बस एक टैप दूर हो।",
   "cards.example": "उदाहरण कार्ड",
   "cards.pick": "कार्ड का स्टाइल",
-  "cards.q": "कॉलेज के पहले साल वाले खुद को आप क्या एक बात बताएँगे?",
-  "cards.a": "पीछे की बेंच पर बैठे चुप लड़के से बात करो। वो क्लब जॉइन करो जिसमें लगता है तुम अच्छे नहीं हो। और सच में, नींद पूरी करो।",
+  "cards.q": "अपने छोटे रूप से क्या कहोगे?",
+  "cards.a": "तैयार होने से पहले ही शुरू कर दो।",
 
   "pledge.title": "असली सवालों का वादा",
   "pledge.intro":

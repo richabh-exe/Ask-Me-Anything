@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Anonymous questions from real people, filtered before you see them.",
     start_url: "/inbox",
     display: "standalone",
-    background_color: "#F5F7FD",
-    theme_color: "#2940D9",
+    background_color: "#fffbf5",
+    theme_color: "#fffbf5",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

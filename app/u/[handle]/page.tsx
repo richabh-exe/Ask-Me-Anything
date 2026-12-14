@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[handle]">): Pr
   const substantiveAnswers = await countSubstantiveAnswers(getDb(), host.id);
   return pageMetadata({
     title: `Ask @${handle} anything`,
-    description: `“${profile.prompt}” Send ${profile.displayName} (@${handle}) an anonymous question on Poocho. Real people only, filtered for abuse.`,
+    description: `“${profile.prompt}” Send ${profile.displayName} (@${handle}) ${profile.mode === "named" ? "a named" : "an anonymous"} question on Poocho. Real questions, filtered for abuse.`,
     path,
     noindex: !isProfileIndexable({ createdAt: profile.createdAt, paused: profile.paused, substantiveAnswers }),
   });

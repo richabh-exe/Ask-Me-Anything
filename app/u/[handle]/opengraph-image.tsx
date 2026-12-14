@@ -19,7 +19,7 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
   const handle = cleanHandle(decodeURIComponent((await params).handle));
   const host = displayHost(serverOrigin());
   const card = await loadCard(handle);
-  return card ? profileImage({ handle, host, ...card }) : homeImage(host);
+  return card ? profileImage({ handle, host, ...card }) : homeImage();
 }
 
 async function loadCard(handle: string): Promise<{ prompt: string; latest?: { question: string; answer: string } } | null> {

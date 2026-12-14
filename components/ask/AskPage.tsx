@@ -48,6 +48,7 @@ export function AskPage({ view }: { view: AskView }) {
           )}
         </p>
       )}
+      <h1 className="sr-only">{profile.displayName} (@{handle})</h1>
       <AskForm profile={profile} isSample={isSample} own={own} />
     </AskShell>
   );
@@ -74,7 +75,7 @@ type Status =
   | { kind: "error"; message: string };
 
 function AskForm({ profile, isSample, own }: { profile: PublicProfile; isSample: boolean; own: boolean }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const reduce = Boolean(useReducedMotion());
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const chitRef = useRef<HTMLDivElement>(null);
@@ -160,9 +161,9 @@ function AskForm({ profile, isSample, own }: { profile: PublicProfile; isSample:
                 e.preventDefault();
                 void submit();
               }}
-              className="torn margin-line on-paper relative rounded-[4px] bg-white px-5 pt-8 pb-5 text-navy [--margin-x:2.4rem] sm:px-7"
+              className="on-paper relative rounded-[28px] border-2 border-navy bg-white px-5 pt-7 pb-6 text-navy shadow-sticker sm:px-8"
             >
-              <div className="flex items-center gap-3 pl-8">
+              <div className="flex items-center gap-3">
                 <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-navy bg-haldi text-[1.3rem] font-bold uppercase">
                   {profile.displayName.slice(0, 1)}
                 </span>
@@ -172,7 +173,7 @@ function AskForm({ profile, isSample, own }: { profile: PublicProfile; isSample:
                 </div>
               </div>
 
-              <label htmlFor={ids.text} className="mt-5 block pl-8 font-hand text-[clamp(1.6rem,6vw,2.1rem)] leading-tight font-bold text-ink">
+              <label htmlFor={ids.text} className="mt-5 block text-[clamp(1.6rem,6vw,2.1rem)] leading-tight font-extrabold tracking-tight">
                 {profile.prompt}
               </label>
               <span className="sr-only">{t("ask.questionLabel", { h })}</span>
@@ -189,10 +190,17 @@ function AskForm({ profile, isSample, own }: { profile: PublicProfile; isSample:
                 placeholder={t("ask.placeholder")}
                 disabled={busy || profile.paused}
                 aria-describedby={`${ids.mode} ${pii ? ids.hint : ""}`}
-                className="ruled mt-2 block w-full resize-none bg-transparent pl-8 font-hand text-[1.35rem] leading-[2.25rem] text-navy placeholder:text-navy/40 focus:outline-none focus-visible:outline-none [--line:2.25rem]"
+                className="mt-3 block w-full resize-none rounded-2xl border border-navy/20 bg-paper-dim p-4 text-xl leading-7 text-navy placeholder:text-navy/55"
               />
 
-              <div className="mt-4 space-y-3 pl-8">
+              {!text && !profile.paused && <div className="mt-3 flex flex-wrap gap-2">
+                {(locale === "hi" ? ["आपने कैसे", "आपका पसंदीदा", "क्या आपने कभी"] : ["How did you", "What’s your favorite", "Have you ever"]).map(start =>
+                  <button type="button" key={start} className="rounded-full border border-navy/20 px-3 py-2 text-sm font-semibold hover:bg-haldi" onClick={() => {
+                    setText(start + " ");
+                    textRef.current?.focus();
+                  }}>{start}…</button>)}
+              </div>}
+              <div className="mt-4 space-y-3">
                 {profile.mode === "anonymous" && (
                   <p id={ids.mode} className="flex items-start gap-2 text-[0.98rem] font-medium">
                     <IconLock className="mt-0.5 h-4 w-4 shrink-0" /> {t("ask.anon", { h })}
@@ -243,14 +251,14 @@ function AskForm({ profile, isSample, own }: { profile: PublicProfile; isSample:
                 )}
               </div>
 
-              <div className="mt-5 flex items-center justify-between gap-3 pl-8">
+              <div className="mt-5 flex items-center justify-between gap-3">
                 <span className="text-[0.85rem] text-navy-soft tabular-nums" aria-hidden="true">
                   {text.length}/{MAX_QUESTION}
                 </span>
                 <button
                   type="submit"
                   disabled={busy || !text.trim() || profile.paused}
-                  className="sticker inline-flex h-12 items-center rounded-full bg-ink px-7 text-[1.05rem] font-semibold text-white stretch-semi hover:bg-ink-deep"
+                  className="sticker inline-flex h-12 items-center rounded-full bg-[#ff94c8] px-6 font-bold text-navy hover:bg-[#ffbcdc]"
                 >
                   {busy ? t("ask.sending") : t("ask.send")}
                 </button>

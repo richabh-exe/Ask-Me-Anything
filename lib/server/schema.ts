@@ -65,14 +65,14 @@ export const answers = pgTable(
       .notNull()
       .references(() => profiles.id, { onDelete: "cascade" }),
     body: text("body").notNull(),
-    template: text("template", { enum: ["notebook", "ink", "haldi", "margin", "chalk"] }).notNull(),
+    template: text("template", { enum: ["notebook", "ink", "haldi", "margin", "chalk", "aura", "chrome", "sunset", "bloom", "wave"] }).notNull(),
     isPublic: boolean("is_public").notNull().default(true),
     answeredAt: timestamp("answered_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("answers_host_public_idx").on(t.hostId, t.isPublic, t.answeredAt.desc()),
     check("answers_body_length", sql`char_length(${t.body}) between 1 and 500`),
-    check("answers_template_valid", sql`${t.template} in ('notebook', 'ink', 'haldi', 'margin', 'chalk')`),
+    check("answers_template_valid", sql`${t.template} in ('notebook', 'ink', 'haldi', 'margin', 'chalk', 'aura', 'chrome', 'sunset', 'bloom', 'wave')`),
   ],
 );
 

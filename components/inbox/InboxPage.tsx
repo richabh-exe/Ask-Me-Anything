@@ -17,7 +17,7 @@ import { shareChannel, track } from "@/lib/analytics";
 import { copyText } from "@/lib/share";
 import { askPath, askUrl, displayHost } from "@/lib/site";
 import { useInbox } from "@/lib/client/useInbox";
-import { drawAnswerCard, drawInviteCard } from "@/lib/story-card";
+import { drawAnswerCard } from "@/lib/story-card";
 import { timeAgo } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
 import type { Profile, Question, QuestionStatus } from "@/lib/types";
@@ -32,6 +32,8 @@ export function InboxPage() {
   const { state, refresh, update } = useInbox();
   const ops = useCreateInboxOps(update, refresh);
   const [tab, setTab] = useState<QuestionStatus>("new");
+  const [query, setQuery] = useState("");
+  const [oldest, setOldest] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const baseId = useId();
@@ -76,6 +78,12 @@ export function InboxPage() {
 
   const byStatus = (s: QuestionStatus) => questions.filter((q) => q.status === s);
   const lists = { new: byStatus("new"), answered: byStatus("answered"), filtered: byStatus("filtered") };
+  const needle = query.toLowerCase().trim();
+  const matches = lists[tab].filter(
+    (q) => tab === "filtered" || !needle || [q.body, q.askerName, q.answer?.body].some((text) => text?.toLowerCase().includes(needle)),
+  );
+  const timestamp = (q: Question) => q.answer?.answeredAt ?? q.createdAt;
+  matches.sort((a, b) => (oldest ? 1 : -1) * (timestamp(a) - timestamp(b)));
   const open = openId ? questions.find((q) => q.id === openId && q.status !== "filtered") : undefined;
 
   const focusTab = (i: number) => {
@@ -86,87 +94,118 @@ export function InboxPage() {
 
   return (
     <InboxOpsProvider ops={ops}>
-    <LayoutGroup>
-      <Header profile={profile} />
+      <LayoutGroup>
+        <Header profile={profile} />
 
-      {profile.paused && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border-2 border-navy bg-haldi-soft px-4 py-3">
-          <p className="font-medium">Your inbox is paused. Nobody can send you questions right now.</p>
-          <Button size="sm" variant="paper" onClick={() => void ops.patchProfile({ paused: false })}>
-            Resume inbox
-          </Button>
-        </div>
-      )}
+        {profile.paused && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[12px] border-2 border-navy bg-haldi-soft px-4 py-3">
+            <p className="font-medium">Your inbox is paused. Nobody can send you questions right now.</p>
+            <Button size="sm" variant="paper" onClick={() => void ops.patchProfile({ paused: false })}>
+              Resume inbox
+            </Button>
+          </div>
+        )}
 
-      <div role="tablist" aria-label="Questions" className="mt-10 flex gap-1 border-b-2 border-navy">
-        {TABS.map((t, i) => {
-          const selected = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              id={`${baseId}-tab-${t.id}`}
-              role="tab"
-              type="button"
-              aria-selected={selected}
-              aria-controls={`${baseId}-panel`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setTab(t.id)}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowRight") focusTab(i + 1);
-                if (e.key === "ArrowLeft") focusTab(i - 1);
-              }}
-              className={`relative px-4 pt-2 pb-3 text-[1.08rem] font-semibold sm:px-5 ${selected ? "text-navy" : "text-navy-soft hover:text-navy"}`}
-            >
-              {selected && (
-                <motion.span
-                  layoutId="tab-highlighter"
-                  aria-hidden="true"
-                  className="absolute inset-x-1.5 bottom-2.5 h-[0.9em] -rotate-1 rounded-[3px] bg-haldi"
-                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                />
-              )}
-              <span className="relative">
-                {t.label}{" "}
-                <span className={`ml-1 rounded-full px-1.5 text-[0.85rem] tabular-nums ${t.id === "filtered" ? "bg-margin text-white" : "bg-navy text-white"}`}>
-                  {lists[t.id].length}
+        <div role="tablist" aria-label="Questions" className="mt-10 flex gap-1 border-b-2 border-navy">
+          {TABS.map((t, i) => {
+            const selected = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                id={`${baseId}-tab-${t.id}`}
+                role="tab"
+                type="button"
+                aria-selected={selected}
+                aria-controls={`${baseId}-panel`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setTab(t.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight") focusTab(i + 1);
+                  if (e.key === "ArrowLeft") focusTab(i - 1);
+                }}
+                className={`relative px-1.5 pt-2 pb-3 text-base sm:text-lg font-semibold sm:px-5 ${selected ? "text-navy" : "text-navy-soft hover:text-navy"}`}
+              >
+                {selected && (
+                  <motion.span
+                    layoutId="tab-highlighter"
+                    aria-hidden="true"
+                    className="absolute inset-x-1.5 bottom-2.5 h-[0.9em] -rotate-1 rounded-[3px] bg-haldi"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                )}
+                <span className="relative">
+                  {t.label}{" "}
+                  <span
+                    className={`ml-1 rounded-full px-1.5 text-[0.85rem] tabular-nums ${t.id === "filtered" ? "bg-margin text-white" : "bg-navy text-white"}`}
+                  >
+                    {lists[t.id].length}
+                  </span>
                 </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+              </button>
+            );
+          })}
+        </div>
 
-      <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${tab}`} className="pt-8">
-        {tab === "new" &&
-          (lists.new.length ? (
-            <ul className="columns-1 gap-6 sm:columns-2 lg:columns-3">
-              <AnimatePresence initial={false}>
-                {lists.new.map((q, i) => (
-                  <QuestionChit key={q.id} question={q} index={i} onOpen={() => setOpenId(q.id)} />
-                ))}
-              </AnimatePresence>
-            </ul>
-          ) : (
-            <EmptyNew profile={profile} />
-          ))}
-        {tab === "answered" && <AnsweredList questions={lists.answered} profile={profile} onEdit={setOpenId} />}
-        {tab === "filtered" && <FilteredList questions={lists.filtered} />}
-      </div>
+        <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${tab}`} className="pt-8">
+          {tab !== "filtered" && (
+            <>
+              <div className="mb-6 flex flex-wrap items-center gap-3">
+                <input
+                  type="search"
+                  aria-label="Search this tab"
+                  placeholder="Search questions, names or answers"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="h-12 min-w-0 flex-[1_1_230px] rounded-full border border-navy/30 bg-white px-5"
+                />
+                <select
+                  className="h-12 rounded-full border border-navy/30 bg-white px-4"
+                  aria-label="Sort questions"
+                  value={oldest ? "old" : "new"}
+                  onChange={(e) => setOldest(e.target.value === "old")}
+                >
+                  <option value="new">Newest first</option>
+                  <option value="old">Oldest first</option>
+                </select>
+              </div>
+              {needle && !matches.length ? (
+                <p role="status">
+                  No matches in this tab.{" "}
+                  <button className="font-semibold underline" onClick={() => setQuery("")}>
+                    Clear search
+                  </button>
+                </p>
+              ) : tab === "answered" ? (
+                <AnsweredList questions={matches} profile={profile} onEdit={setOpenId} />
+              ) : matches.length ? (
+                <ul className="columns-1 gap-6 sm:columns-2 lg:columns-3">
+                  <AnimatePresence initial={false}>
+                    {matches.map((q, i) => (
+                      <QuestionChit key={q.id} question={q} index={i} onOpen={() => setOpenId(q.id)} />
+                    ))}
+                  </AnimatePresence>
+                </ul>
+              ) : (
+                <EmptyNew profile={profile} />
+              )}
+            </>
+          )}
+          {tab === "filtered" && <FilteredList questions={lists.filtered} />}
+        </div>
 
-      <AnimatePresence>{open && <Composer key={open.id} question={open} profile={profile} onClose={close} />}</AnimatePresence>
-    </LayoutGroup>
+        <AnimatePresence>{open && <Composer key={open.id} question={open} profile={profile} onClose={close} />}</AnimatePresence>
+      </LayoutGroup>
     </InboxOpsProvider>
   );
 }
 
 function Header({ profile }: { profile: Profile }) {
   const toast = useToast();
-  const shareCard = useShareCard();
   return (
-    <div className="flex flex-wrap items-end justify-between gap-6">
+    <div className="flex flex-wrap items-end justify-between gap-6 rounded-[26px] border-2 border-navy bg-[#ffb5d8] p-6 shadow-sticker">
       <div className="min-w-0">
         <h1 className="text-[clamp(2rem,5vw,3rem)] leading-none font-extrabold tracking-[-0.03em] stretch-wide">
           Hi, {profile.displayName.split(" ")[0]}
@@ -193,21 +232,9 @@ function Header({ profile }: { profile: Profile }) {
         </div>
       </div>
       <div className="flex flex-wrap gap-3">
-        <Button
-          variant="ink"
-          onClick={async () => {
-            const channel = shareChannel(
-              await shareCard(
-                (ctx) => drawInviteCard(ctx, { prompt: profile.prompt, handle: profile.handle, host: displayHost() }),
-                `poocho-${profile.handle}.png`,
-                askUrl(profile.handle),
-              ),
-            );
-            if (channel) track("link_shared", { channel });
-          }}
-        >
-          <IconShare /> Share your link
-        </Button>
+        <ButtonLink href="/studio" variant="ink">
+          <IconShare /> Create invite
+        </ButtonLink>
         <ButtonLink href="/settings" variant="paper" aria-label="Settings">
           <IconSettings /> <span className="hidden sm:inline">Settings</span>
         </ButtonLink>
@@ -224,17 +251,23 @@ function EmptyNew({ profile }: { profile: Profile }) {
       <div>
         <h2 className="text-[1.6rem] font-bold stretch-semi">No questions yet</h2>
         <p className="mt-2 max-w-[48ch] text-navy-soft">
-          Post your link on your story and questions will drop in here. Want to see how it works? Open your ask page in
-          another tab and send yourself one.
+          Post your link on your story and questions will drop in here. Want to see how it works? Open your ask page in another tab and
+          send yourself one.
         </p>
-        <Link href={askPath(profile.handle)} target="_blank" className="mt-4 inline-block font-semibold text-ink underline underline-offset-4">
+        <Link
+          href={askPath(profile.handle)}
+          target="_blank"
+          className="mt-4 inline-block font-semibold text-ink underline underline-offset-4"
+        >
           Open my ask page in a new tab
         </Link>
 
         <section aria-labelledby="ideas-title" className="mt-10 rounded-[16px] border-2 border-dashed border-navy/30 p-5">
           <h3 id="ideas-title" className="flex items-center gap-2 font-semibold">
             Ideas from Poocho
-            <span className="rounded-full bg-paper-dim px-2 py-0.5 text-[0.8rem] font-medium text-navy-soft">Suggestions, not questions</span>
+            <span className="rounded-full bg-paper-dim px-2 py-0.5 text-[0.8rem] font-medium text-navy-soft">
+              Suggestions, not questions
+            </span>
           </h3>
           <p className="mt-1 text-[0.95rem] text-navy-soft">Pick a prompt for your ask page. These never go into your inbox.</p>
           <ul className="mt-4 flex flex-wrap gap-2">
@@ -266,7 +299,7 @@ function EmptyNew({ profile }: { profile: Profile }) {
           kind="invite"
           resolution={0.4}
           label={`Your story card: ${profile.prompt}`}
-          content={{ prompt: profile.prompt, handle: profile.handle, host: displayHost() }}
+          content={{ template: "aura", mode: profile.mode, prompt: profile.prompt, handle: profile.handle, host: displayHost() }}
         />
       </div>
     </div>
@@ -279,13 +312,16 @@ function AnsweredList({ questions, profile, onEdit }: { questions: Question[]; p
   const now = useNow();
   const ops = useInboxOps();
   if (!questions.length) {
-    return <p className="max-w-[48ch] text-navy-soft">Answers you write show up here, with a switch for whether each one appears on your page.</p>;
+    return (
+      <p className="max-w-[48ch] text-navy-soft">
+        Answers you write show up here, with a switch for whether each one appears on your page.
+      </p>
+    );
   }
-  const sorted = [...questions].sort((a, b) => (b.answer?.answeredAt ?? 0) - (a.answer?.answeredAt ?? 0));
   return (
     <ul className="grid gap-5">
       <AnimatePresence initial={false}>
-        {sorted.map((q) => (
+        {questions.map((q) => (
           <motion.li
             key={q.id}
             layout={!reduce}
@@ -331,9 +367,10 @@ function AnsweredList({ questions, profile, onEdit }: { questions: Question[]; p
                           }),
                         `poocho-${profile.handle}-answer.png`,
                         askUrl(profile.handle),
+                        answer.template,
                       ),
                     );
-                    if (channel) track("card_shared", { channel, template: answer.template });
+                    if (channel) track("card_shared", { channel, template: answer.template, format: "story" });
                   }}
                 >
                   <IconShare className="h-4 w-4" /> Share
@@ -357,7 +394,8 @@ function FilteredList({ questions }: { questions: Question[] }) {
   if (!questions.length) {
     return (
       <p className="max-w-[52ch] text-navy-soft">
-        Nothing filtered. Questions your filter catches wait here for 30 days, hidden until you choose to read them, then they&apos;re deleted.
+        Nothing filtered. Questions your filter catches wait here for 30 days, hidden until you choose to read them, then they&apos;re
+        deleted.
       </p>
     );
   }
@@ -372,7 +410,12 @@ function FilteredList({ questions }: { questions: Question[] }) {
           {questions.map((q) => {
             const shown = revealed.has(q.id);
             return (
-              <motion.li key={q.id} layout={!reduce} exit={{ opacity: 0, x: reduce ? 0 : 40 }} className="rounded-[16px] border-2 border-margin bg-white p-5">
+              <motion.li
+                key={q.id}
+                layout={!reduce}
+                exit={{ opacity: 0, x: reduce ? 0 : 40 }}
+                className="rounded-[16px] border-2 border-margin bg-white p-5"
+              >
                 <div className="flex flex-wrap items-center gap-2">
                   {q.moderation.categories.map((c) => (
                     <span key={c} className="rounded-full bg-[#fde3e8] px-2.5 py-0.5 text-[0.85rem] font-semibold text-margin-deep">
@@ -383,8 +426,8 @@ function FilteredList({ questions }: { questions: Question[] }) {
                 </div>
                 {q.moderation.supportCard && (
                   <p className="mt-3 rounded-[10px] bg-haldi-soft px-3 py-2 text-[0.95rem]">
-                    This question mentions self-harm. If someone you know may be at risk, Tele-MANAS offers free, confidential support day and
-                    night on 14416.
+                    This question mentions self-harm. If someone you know may be at risk, Tele-MANAS offers free, confidential support
+                    day and night on 14416.
                   </p>
                 )}
                 <p
@@ -396,7 +439,11 @@ function FilteredList({ questions }: { questions: Question[] }) {
                 {!shown && <p className="sr-only">Hidden question.</p>}
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] font-semibold">
                   {!shown && (
-                    <button type="button" onClick={() => setRevealed((s) => new Set(s).add(q.id))} className="inline-flex items-center gap-1.5 underline underline-offset-4">
+                    <button
+                      type="button"
+                      onClick={() => setRevealed((s) => new Set(s).add(q.id))}
+                      className="inline-flex items-center gap-1.5 underline underline-offset-4"
+                    >
                       <IconEye className="h-4 w-4" /> Show question
                     </button>
                   )}

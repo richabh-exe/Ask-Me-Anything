@@ -3,7 +3,7 @@ import { ClaimLink } from "@/components/landing/ClaimLink";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { PledgeSection } from "@/components/landing/PledgeSection";
-import { StoryShowcase } from "@/components/landing/StoryShowcase";
+import { DemoSection } from "@/components/landing/DemoSection";
 import { SiteFooter } from "@/components/ui/SiteFooter";
 import { LocaleScope } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/metadata";
@@ -29,7 +29,7 @@ export default function HindiHome() {
       <main id="main" className="flex-1">
         <Hero />
         <HowItWorks />
-        <StoryShowcase />
+        <DemoSection />
         <PledgeSection />
         <ClaimLink />
       </main>

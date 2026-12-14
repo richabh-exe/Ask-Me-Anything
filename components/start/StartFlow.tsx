@@ -228,7 +228,7 @@ export function StartFlow() {
               {i < step ? <IconCheck className="h-4 w-4" /> : i + 1}
             </span>
             <span className={`hidden text-[0.95rem] sm:inline ${i === step ? "font-semibold" : "text-navy-soft"}`}>{label}</span>
-            {i < STEPS.length - 1 && <span aria-hidden="true" className="h-0.5 w-4 bg-navy/25 sm:w-8" />}
+            {i < STEPS.length - 1 && <span aria-hidden="true" className="h-0.5 w-2 bg-navy/25 min-[370px]:w-4 sm:w-5" />}
           </li>
         ))}
       </ol>
@@ -395,7 +395,7 @@ export function StartFlow() {
                         kind="invite"
                         resolution={0.4}
                         label={`Story card: ${created.prompt}, ${displayHost()}/@${created.handle}`}
-                        content={{ prompt: created.prompt, handle: created.handle, host: displayHost() }}
+                        content={{ mode: created.mode, template: "aura", prompt: created.prompt, handle: created.handle, host: displayHost() }}
                       />
                     </div>
                     <div className="grid content-start gap-3">
@@ -407,12 +407,12 @@ export function StartFlow() {
                         onClick={async () => {
                           const channel = shareChannel(
                             await shareCard(
-                              (ctx) => drawInviteCard(ctx, { prompt: created.prompt, handle: created.handle, host: displayHost() }),
+                              (ctx) => drawInviteCard(ctx, { mode: created.mode, template: "aura", prompt: created.prompt, handle: created.handle, host: displayHost() }),
                               `poocho-${created.handle}.png`,
-                              askUrl(created.handle),
+                              askUrl(created.handle), "aura",
                             ),
                           );
-                          if (channel) track("link_shared", { channel });
+                          if (channel) track("link_shared", { channel, template: "aura", format: "story" });
                         }}
                       >
                         <IconShare /> Share to story
@@ -430,6 +430,7 @@ export function StartFlow() {
                       <ButtonLink href="/inbox" variant="haldi">
                         Open my inbox
                       </ButtonLink>
+                      <Link className="font-semibold text-ink underline" href="/studio">Customize this invite</Link>
                       <Link href={askPath(created.handle)} className="mt-1 w-fit font-semibold text-ink underline underline-offset-4">
                         See my ask page
                       </Link>
@@ -470,7 +471,7 @@ export function StartFlow() {
 function Card({ children }: { children: React.ReactNode }) {
   return (
     <div className="paper-shadow">
-      <div className="torn rounded-[6px] bg-white px-5 pt-9 pb-7 sm:px-9">{children}</div>
+      <div className="rounded-[24px] border-2 border-navy bg-white px-5 pt-9 pb-7 sm:px-9">{children}</div>
     </div>
   );
 }

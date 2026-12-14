@@ -1,0 +1,2 @@
+ALTER TABLE "answers" DROP CONSTRAINT "answers_template_valid";--> statement-breakpoint
+ALTER TABLE "answers" ADD CONSTRAINT "answers_template_valid" CHECK ("answers"."template" in ('notebook', 'ink', 'haldi', 'margin', 'chalk', 'aura', 'chrome', 'sunset', 'bloom', 'wave'));
