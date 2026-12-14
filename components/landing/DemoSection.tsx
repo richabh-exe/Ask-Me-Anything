@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { useI18n } from "@/lib/i18n";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { HeroDemo } from "./HeroDemo";
 
 export function DemoSection() {
@@ -14,9 +14,9 @@ export function DemoSection() {
         <div>
           <h2 className="text-5xl font-extrabold tracking-tight">{locale === "hi" ? "फ़िल्टर आज़माइए" : "Try the question filter"}</h2>
           <p className="mt-4 max-w-sm text-xl">{t("how.3.body")}</p>
-          <ButtonLink variant="haldi" className="mt-6" href="/studio">
-            {locale === "hi" ? "कार्ड बनाइए" : "Design a story card"}
-          </ButtonLink>
+          <Button variant="haldi" className="mt-6" onClick={() => desk.current?.querySelector("textarea")?.focus()}>
+            {locale === "hi" ? "सवाल लिखिए" : "Test a question"}
+          </Button>
         </div>
         <HeroDemo deskRef={desk} />
       </div>

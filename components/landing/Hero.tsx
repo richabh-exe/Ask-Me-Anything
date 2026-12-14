@@ -16,7 +16,6 @@ export function Hero() {
 
   return (
     <section className="on-paper overflow-hidden bg-paper">
-      <link rel="preload" as="image" href="/cards/aura.webp" />
       <SiteNav tone="paper" />
       <div className="hero-frame">
         <div className="hero-copy">
@@ -33,7 +32,7 @@ export function Hero() {
               <svg aria-hidden="true" className="absolute -bottom-[.12em] left-[2%] w-[96%] -z-10" viewBox="0 0 500 46">
                 <path
                   d="M7 27Q222-10 492 17Q327 8 131 40"
-                  stroke="#ff87c1"
+                  stroke="#ffcf23"
                   fill="none"
                   strokeWidth="12"
                   strokeLinejoin="round"
@@ -46,7 +45,7 @@ export function Hero() {
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-5 max-[900px]:justify-center">
             <Link
               href={isSignedIn ? "/inbox" : "/start"}
-              className="sticker inline-flex h-15 items-center gap-4 rounded-full bg-[#ff94c8] px-7 pt-1 text-xl font-bold hover:bg-[#ffafd7]"
+              className="sticker inline-flex h-15 items-center gap-4 rounded-full bg-haldi px-7 pt-1 text-xl font-bold hover:bg-[#ffce18]"
             >
               {isSignedIn ? t("nav.inbox") : t("hero.cta")}
               <svg
@@ -91,10 +90,10 @@ export function Hero() {
         </div>
         <StoryShowcase />
       </div>
-      <div className="flex justify-center gap-8 overflow-hidden border-y-2 border-navy bg-[#cdb7ff] py-5 text-[clamp(1.25rem,1.8vw,2rem)] leading-tight font-bold tracking-tight whitespace-nowrap">
-        {[...items, ...items].map((label, i) => (
-          <div key={i} aria-hidden={i >= items.length} className="flex shrink-0 items-center gap-[3vw]">
-            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+      <div className="flex flex-wrap justify-center gap-x-[3vw] gap-y-3 border-y-2 border-navy bg-haldi px-3 py-5 text-[clamp(1.05rem,1.8vw,2rem)] leading-tight font-bold tracking-tight">
+        {items.map((label) => (
+          <div key={label} className="flex items-center gap-[1vw]">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 0Q13 11 24 12 13 13 12 24 11 13 0 12 11 11 12 0" />
             </svg>
             <span className="pt-1">{label}</span>

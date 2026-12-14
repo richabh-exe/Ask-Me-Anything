@@ -17,7 +17,7 @@ import { shareChannel, track } from "@/lib/analytics";
 import { copyText } from "@/lib/share";
 import { askPath, askUrl, displayHost } from "@/lib/site";
 import { useInbox } from "@/lib/client/useInbox";
-import { drawAnswerCard } from "@/lib/story-card";
+import { drawAnswerCard, drawInviteCard } from "@/lib/story-card";
 import { timeAgo } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
 import type { Profile, Question, QuestionStatus } from "@/lib/types";
@@ -203,9 +203,10 @@ export function InboxPage() {
 }
 
 function Header({ profile }: { profile: Profile }) {
+  const shareCard = useShareCard();
   const toast = useToast();
   return (
-    <div className="flex flex-wrap items-end justify-between gap-6 rounded-[26px] border-2 border-navy bg-[#ffb5d8] p-6 shadow-sticker">
+    <div className="flex flex-wrap items-end justify-between gap-6 rounded-[26px] border-2 border-navy bg-haldi p-6 shadow-sticker">
       <div className="min-w-0">
         <h1 className="text-[clamp(2rem,5vw,3rem)] leading-none font-extrabold tracking-[-0.03em] stretch-wide">
           Hi, {profile.displayName.split(" ")[0]}
@@ -232,9 +233,14 @@ function Header({ profile }: { profile: Profile }) {
         </div>
       </div>
       <div className="flex flex-wrap gap-3">
-        <ButtonLink href="/studio" variant="ink">
-          <IconShare /> Create invite
-        </ButtonLink>
+        <Button className="bg-navy" disabled={profile.paused} onClick={async () => {
+          const content = { prompt: profile.prompt, handle: profile.handle, host: displayHost(), mode: profile.mode, template: "ink" as const };
+          const channel = shareChannel(await shareCard(ctx => drawInviteCard(ctx, content), `poocho-${profile.handle}.png`, askUrl(profile.handle), "ink"));
+          if (channel) track("link_shared", {channel, template: "ink", format: "story"});
+        }}>
+          <IconShare /> Share your link
+        </Button>
+        <ButtonLink href="/studio" variant="paper">Customize invite</ButtonLink>
         <ButtonLink href="/settings" variant="paper" aria-label="Settings">
           <IconSettings /> <span className="hidden sm:inline">Settings</span>
         </ButtonLink>
@@ -299,7 +305,7 @@ function EmptyNew({ profile }: { profile: Profile }) {
           kind="invite"
           resolution={0.4}
           label={`Your story card: ${profile.prompt}`}
-          content={{ template: "aura", mode: profile.mode, prompt: profile.prompt, handle: profile.handle, host: displayHost() }}
+          content={{ template: "ink", mode: profile.mode, prompt: profile.prompt, handle: profile.handle, host: displayHost() }}
         />
       </div>
     </div>

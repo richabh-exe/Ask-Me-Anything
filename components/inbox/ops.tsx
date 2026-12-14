@@ -29,7 +29,7 @@ const withQuestion = (id: string, change: (q: Question) => Question) => (data: I
 });
 
 /*
- * Every inbox change is applied on screen first, sent as a server action,
+ * Most inbox changes are applied on screen first, sent as a server action,
  * then reconciled with a fresh fetch. If the server refuses, the refetch puts
  * the screen back and a toast says what happened.
  */
@@ -49,11 +49,18 @@ export function useCreateInboxOps(update: (change: (d: InboxData) => InboxData) 
     }
 
     return {
-      answer: async (id, answer) =>
-        (await run(
-          withQuestion(id, (q) => ({ ...q, status: "answered", answer: { ...answer, answeredAt: q.answer?.answeredAt ?? Date.now() } })),
-          () => answerQuestionAction(id, answer),
-        )) === true,
+      // Export depends on a confirmed write. Don't wait for a second round trip to open the share sheet.
+      answer: async (id, answer) => {
+        try {
+          if (!(await answerQuestionAction(id, answer))) return false;
+        } catch {
+          return false;
+        }
+        const now = Date.now();
+        update(withQuestion(id, (q) => ({ ...q, status: "answered", answer: { ...answer, answeredAt: q.answer?.answeredAt ?? now } })));
+        void refresh();
+        return true;
+      },
       setPublic: async (id, isPublic) => {
         await run(
           withQuestion(id, (q) => (q.answer ? { ...q, answer: { ...q.answer, isPublic } } : q)),

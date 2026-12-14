@@ -395,7 +395,7 @@ export function StartFlow() {
                         kind="invite"
                         resolution={0.4}
                         label={`Story card: ${created.prompt}, ${displayHost()}/@${created.handle}`}
-                        content={{ mode: created.mode, template: "aura", prompt: created.prompt, handle: created.handle, host: displayHost() }}
+                        content={{ mode: created.mode, template: "ink", prompt: created.prompt, handle: created.handle, host: displayHost() }}
                       />
                     </div>
                     <div className="grid content-start gap-3">
@@ -407,12 +407,12 @@ export function StartFlow() {
                         onClick={async () => {
                           const channel = shareChannel(
                             await shareCard(
-                              (ctx) => drawInviteCard(ctx, { mode: created.mode, template: "aura", prompt: created.prompt, handle: created.handle, host: displayHost() }),
+                              (ctx) => drawInviteCard(ctx, { mode: created.mode, template: "ink", prompt: created.prompt, handle: created.handle, host: displayHost() }),
                               `poocho-${created.handle}.png`,
-                              askUrl(created.handle), "aura",
+                              askUrl(created.handle), "ink",
                             ),
                           );
-                          if (channel) track("link_shared", { channel, template: "aura", format: "story" });
+                          if (channel) track("link_shared", { channel, template: "ink", format: "story" });
                         }}
                       >
                         <IconShare /> Share to story

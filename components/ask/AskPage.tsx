@@ -258,7 +258,7 @@ function AskForm({ profile, isSample, own }: { profile: PublicProfile; isSample:
                 <button
                   type="submit"
                   disabled={busy || !text.trim() || profile.paused}
-                  className="sticker inline-flex h-12 items-center rounded-full bg-[#ff94c8] px-6 font-bold text-navy hover:bg-[#ffbcdc]"
+                  className="sticker inline-flex h-12 items-center rounded-full bg-haldi px-6 font-bold text-navy hover:bg-[#ffce18]"
                 >
                   {busy ? t("ask.sending") : t("ask.send")}
                 </button>

@@ -150,6 +150,7 @@ export function Composer({ question, profile, onClose }: { question: Question; p
             <textarea
               ref={answerRef}
               id={ids.answer}
+              disabled={working}
               value={answer}
               onChange={(e) => setAnswer(e.target.value.slice(0, MAX_ANSWER))}
               rows={5}
@@ -160,11 +161,12 @@ export function Composer({ question, profile, onClose }: { question: Question; p
               {answer.length}/{MAX_ANSWER}
             </p>
 
-            <StylePicker design={design} classics/>
+            <StylePicker design={design} />
 
             <label className="mt-6 flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
+                disabled={working}
                 checked={isPublic}
                 onChange={(e) => setIsPublic(e.target.checked)}
                 className="mt-1 h-5 w-5 shrink-0 accent-[#2940D9]"
@@ -213,7 +215,10 @@ export function Composer({ question, profile, onClose }: { question: Question; p
                 onClick={async () => {
                   if (!requireAnswer()) return;
                   setWorking(true);
-                  void save().then(ok => { if (!ok) toast("Your answer didn’t save in Poocho.", "warn"); });
+                  if (!(await save())) {
+                    setWorking(false);
+                    return toast("Your answer didn’t save. Try again before exporting.", "warn");
+                  }
                   const channel = shareChannel(
                     await shareCard((ctx) => drawAnswerCard(ctx, content, 1, photo), `poocho-${profile.handle}-answer.png`, askUrl(profile.handle), template, format),
                   );
@@ -229,7 +234,10 @@ export function Composer({ question, profile, onClose }: { question: Question; p
                 onClick={async () => {
                   if (!requireAnswer()) return;
                   setWorking(true);
-                  void save().then(ok => { if (!ok) toast("Your answer didn’t save in Poocho.", "warn"); });
+                  if (!(await save())) {
+                    setWorking(false);
+                    return toast("Your answer didn’t save. Try again before exporting.", "warn");
+                  }
                   try {
                     downloadBlob(await renderToBlob((ctx) => drawAnswerCard(ctx, content, 1, photo), format, template), `poocho-${profile.handle}-answer.png`);
                     track("card_shared", { channel: "download", template, format, customPhoto: Boolean(photo) });

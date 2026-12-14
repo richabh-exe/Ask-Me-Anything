@@ -34,7 +34,7 @@ On Vercel, add the same variables in Project Settings → Environment Variables,
 | `/sign-in` | Clerk sign-in for returning hosts: Google, or a one-time email link or code. |
 | `/@handle` | Public ask page with the anonymity notice, Named and Asker's-choice modes, personal-details hint, 5 per hour rate limit, Tele-MANAS support card, published answers and a report link (US-2, US-5, §8). |
 | `/inbox` | New, Answered and Filtered tabs, refreshed every 8 seconds while open. Opening a question unfolds it into the answer composer, with 10 card templates and Web Share or save + copy link fallback (US-3, US-4). |
-| `/studio` | Try five new card designs, create a session invitation, update the public prompt, preview sample answers and export Stories or feed posts. |
+| `/studio` | Try five Classic and five Creator card designs, create a session invitation, update the public prompt, preview sample answers and export Stories or feed posts. |
 | `/updates` | Public release history with permanent fragment links and an email action. |
 | `/use-cases/creator-qa` | Walkthrough for a creator’s first Instagram Q&A. |
 | `/settings` | Link mode, filter level, blocked words, pause inbox, JSON/CSV export, and account deletion that removes the Clerk user and every row they own (US-7). |
@@ -94,9 +94,9 @@ The launch playbook's technical work lives in the app; the marketing material li
 ## Creator release
 
 - Apply [0001_creator_cards.sql](./drizzle/0001_creator_cards.sql) through `npm run db:migrate` before deploying this app version. It expands the existing answer style constraint. No rows are rewritten. Verify `NEXT_PUBLIC_SITE_URL` before deploying.
-- Aura is the default for new answers. The five creator designs support 1080 × 1920 and 1080 × 1350. Classic designs retain Story size. The selected template ID is saved with the answer. The crop and any local photo apply to the current export only. Subsequent quick shares use Story size and the bundled art.
+- Ink is the default for new answers and invitations. All ten styles support both. The five creator designs support 1080 × 1920 and 1080 × 1350. Classic designs retain Story size. The selected template ID is saved with the answer. The crop and any local photo apply to the current export only. Subsequent quick shares use Story size and the bundled art.
 - In PostHog, compare unique creators using `card_shared` and `link_shared` with a template property, grouped by template, format and customPhoto. Exclude copy-only events. A download or share sheet completion does not prove an Instagram post. Default placement can influence adoption.
-- Add new entries to `app/updates/page.tsx` with stable IDs and update the sitemap date. Verify the [launch email](./docs/marketing/creator-update-email.md) links after deployment before sending. Smoke-test the native share sheet and Link sticker on iOS and Android.
+- Add new entries to `app/updates/UpdatesView.tsx` with stable IDs and update the sitemap date. Verify the [launch email](./docs/marketing/creator-update-email.md) links after deployment before sending. Smoke-test the native share sheet and Link sticker on iOS and Android.
 
 ## What's next
 

@@ -5,7 +5,6 @@ import { useState } from "react";
 import { updateProfileAction } from "@/app/actions";
 import { useSiteHost } from "@/lib/client/useSiteHost";
 import { useI18n } from "@/lib/i18n";
-import { isCreatorStyle } from "@/lib/creator-art";
 import { askUrl } from "@/lib/site";
 import { copyText, downloadBlob } from "@/lib/share";
 import { drawAnswerCard, drawInviteCard, renderToBlob, type CardContent, type InviteContent } from "@/lib/story-card";
@@ -39,7 +38,7 @@ export function CardStudio({ profile }: { profile: PublicProfile | null }) {
     prompt: prompt.trim() || t("demo.prompt"),
     mode: profile?.mode,
     format,
-    template: isCreatorStyle(template) ? template : "aura",
+    template,
     labels: hi
       ? {
           bio: "लिंक बायो में है",
@@ -60,7 +59,7 @@ export function CardStudio({ profile }: { profile: PublicProfile | null }) {
     format,
     question: t("cards.q"),
     answer: t("cards.a"),
-    labels: { anonymous: t("demo.anon"), askedBy: t("ask.askedBy"), askMe: "" },
+    labels: { anonymous: t("demo.anon"), askedBy: t("ask.askedBy"), askMe: hi ? "यहाँ पूछें" : "Ask me on" },
   };
 
   async function exportCard(native: boolean) {
@@ -76,7 +75,7 @@ export function CardStudio({ profile }: { profile: PublicProfile | null }) {
       }
       if (channel && profile && !previewAnswer) track("link_shared", { channel, template, format, customPhoto: Boolean(photo) });
     } catch {
-      toast("Couldn’t create this image. Try again.", "warn");
+      toast(hi ? "इमेज नहीं बन पाई। फिर कोशिश करें।" : "Couldn’t create this image. Try again.", "warn");
     } finally {
       setBusy(false);
     }
@@ -144,14 +143,14 @@ export function CardStudio({ profile }: { profile: PublicProfile | null }) {
               <div className="mt-4">
                 {profile.paused && (
                   <p>
-                    Your inbox is paused.{" "}
+                    {hi ? "आपका इनबॉक्स रुका हुआ है।" : "Your inbox is paused."}{" "}
                     <Link className="underline" href="/settings">
-                      Resume in settings
+                      {hi ? "सेटिंग में फिर से शुरू करें" : "Resume in settings"}
                     </Link>
                   </p>
                 )}
                 {saved === prompt.trim() ? (
-                  <p>This prompt is live on @{handle}.</p>
+                  <p>{hi ? `यह विषय @${handle} पर दिख रहा है।` : `This prompt is live on @${handle}.`}</p>
                 ) : (
                   <button
                     type="button"
@@ -163,15 +162,15 @@ export function CardStudio({ profile }: { profile: PublicProfile | null }) {
                         const updated = await updateProfileAction({ prompt: prompt.trim() });
                         if (!updated) throw new Error();
                         setSaved(updated.prompt);
-                        toast("Ask page updated.", "success");
+                        toast(hi ? "सवालों का पेज अपडेट हो गया।" : "Ask page updated.", "success");
                       } catch {
-                        toast("Couldn’t update your page.", "warn");
+                        toast(hi ? "पेज अपडेट नहीं हो पाया।" : "Couldn’t update your page.", "warn");
                       } finally {
                         setBusy(false);
                       }
                     }}
                   >
-                    Also update my ask page
+                    {hi ? "मेरे सवालों का पेज भी अपडेट करें" : "Also update my ask page"}
                   </button>
                 )}
               </div>
@@ -215,16 +214,26 @@ export function CardStudio({ profile }: { profile: PublicProfile | null }) {
           {profile && !previewAnswer && (
             <Button disabled={busy || !valid || profile.paused} onClick={() => void exportCard(true)}>
               <IconShare />
-              Share
+              {hi ? "शेयर करें" : "Share"}
             </Button>
           )}
         </div>
         {profile && !previewAnswer && (
           <button
             className="font-semibold text-ink underline"
-            onClick={async () => toast((await copyText(askUrl(handle))) ? "Link copied." : "Couldn’t copy your link.")}
+            onClick={async () =>
+              toast(
+                (await copyText(askUrl(handle)))
+                  ? hi
+                    ? "लिंक कॉपी हो गया।"
+                    : "Link copied."
+                  : hi
+                    ? "लिंक कॉपी नहीं हो पाया।"
+                    : "Couldn’t copy your link.",
+              )
+            }
           >
-            Copy link for @{handle}
+            {hi ? `@${handle} का लिंक कॉपी करें` : `Copy link for @${handle}`}
           </button>
         )}
         <p className="text-center text-base text-navy-soft">

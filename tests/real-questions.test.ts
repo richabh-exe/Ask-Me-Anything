@@ -5,7 +5,7 @@ import { after, before, beforeEach, describe, it } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { TEMPLATES, cardHeight, inviteSubline, wrapText } from "../lib/story-card";
+import { TEMPLATES, cardHeight, drawInviteCard, inviteSubline, wrapText, type InviteContent } from "../lib/story-card";
 import { IDEAS } from "../lib/ideas";
 import { RATE_LIMIT, RATE_WINDOW_MS, RETENTION_MS } from "../lib/limits";
 import * as repo from "../lib/server/repo";
@@ -50,6 +50,25 @@ describe("creator cards", () => {
       const [saved] = await repo.listInbox(db, HOST);
       assert.equal(saved.answer?.template, id);
     }
+  });
+
+  it("defaults to the original blue invite and draws each Classic with a distinct background", () => {
+    function background(template?: InviteContent["template"]) {
+      let fill: string | undefined;
+      const ctx = new Proxy({
+        fillStyle: "",
+        fillRect() { fill ??= this.fillStyle; },
+        measureText: (text: string) => ({ width: text.length * 20 }),
+      }, {
+        get: (obj, key) => Reflect.get(obj, key) ?? (() => {}),
+      }) as unknown as CanvasRenderingContext2D;
+      drawInviteCard(ctx, { handle: "demo", host: "poocho.vercel.app", prompt: "Ask me anything!", template });
+      return fill;
+    }
+    assert.equal(background(), "#2940D9");
+    assert.equal(background(), background("ink"));
+    const classic = ["ink", "notebook", "haldi", "margin", "chalk"] as const;
+    assert.equal(new Set(classic.map(background)).size, classic.length);
   });
 
   it("matches dimensions and respects the creator’s name settings", () => {

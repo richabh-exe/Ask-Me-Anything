@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Poocho creator palette. Purple ink and warm paper with pink stickers,
+ * Poocho creator palette. Purple ink and warm paper with haldi stickers,
  * lavender panels and the original yellow highlighter.
  */
 @theme {
@@ -259,7 +259,7 @@
 .deck-stars { width: 14%; top: -3%; right: 4%; transform: rotate(10deg); }
 .deck-heart { width: 17%; bottom: 6%; left: 4%; transform: rotate(-16deg); filter: drop-shadow(1px 3px #19171b); }
 .deck-arrow { display: grid; place-items: center; width: 44px; height: 44px; border: 1.8px solid; border-radius: 50%; }
-.deck-arrow:hover { background: #ff94c8; }
+.deck-arrow:hover { background: var(--color-haldi); }
 @media (prefers-reduced-motion: no-preference) {
   .deck-card { transition: transform .42s cubic-bezier(.17,.86,.31,1.12), opacity .22s; }
   .deck-card:hover { translate: 0 -4px; }

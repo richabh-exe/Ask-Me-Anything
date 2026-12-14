@@ -14,21 +14,20 @@ export function SiteNav({ tone = "ink" }: { tone?: "ink" | "paper" }) {
   const hi = locale === "hi";
   const links = [
     { href: hi ? "/hi#how" : "/#how", title: hi ? "कैसे काम करता है" : "How it works" },
-    { href: "/studio", title: hi ? "कार्ड स्टूडियो" : "Card studio" },
-    { href: "/updates", title: hi ? "नया क्या है" : "What’s new" },
+    { href: hi ? "/hi/studio" : "/studio", title: hi ? "कार्ड स्टूडियो" : "Card studio" },
+    { href: hi ? "/hi/updates" : "/updates", title: hi ? "नया क्या है" : "What’s new" },
   ];
 
   return (
     <header className={`relative z-20 ${tone === "ink" ? "text-white" : "text-navy"}`}>
       <nav aria-label="Main" className="mx-auto flex max-w-[1300px] items-center justify-between gap-1 px-3 min-[390px]:gap-3 min-[390px]:px-4 py-5 sm:px-10 sm:py-6">
-        <Link href="/" aria-label={t("nav.home")} className="rounded-lg">
+        <Link href={hi ? "/hi" : "/"} aria-label={t("nav.home")} className="rounded-lg">
           <Wordmark />
         </Link>
         <div className="hidden items-center gap-9 font-semibold lg:flex">
           {links.map(({ href, title }) => (
             <Link key={href} href={href} className="relative underline-offset-5 hover:underline">
               {title}
-              {href === "/updates" && <span className="absolute -right-2.5 top-0 size-2 rounded-full bg-[#ff629d]" />}
             </Link>
           ))}
         </div>

@@ -19,8 +19,8 @@ const en = {
 
   "hero.line1": "Get asked",
   "hero.line2": "anything.",
-  "hero.body": "Collect anonymous questions from your audience and turn your answers into beautiful Instagram Stories.",
-  "hero.cta": "Get my link",
+  "hero.body": "Collect anonymous questions from your audience. Poocho filters out cruel messages before you see them. Share your answers on Instagram Stories.",
+  "hero.cta": "Get your link",
   "hero.secondary": "Try the demo",
   "hero.trust1": "No fake questions, ever",
   "hero.trust2": "No paid hints about who asked",
@@ -142,7 +142,7 @@ const hi: Record<MessageKey, string> = {
 
   "hero.line1": "लोग पूछें",
   "hero.line2": "कुछ भी।",
-  "hero.body": "अपने फ़ॉलोअर्स से गुमनाम सवाल लें और जवाबों को खूबसूरत इंस्टाग्राम स्टोरीज़ में बदलें।",
+  "hero.body": "अपने फ़ॉलोअर्स से गुमनाम सवाल लें। Poocho बुरे संदेश आप तक पहुँचने से पहले छाँट देता है। जवाब अपनी इंस्टाग्राम स्टोरी पर शेयर करें।",
   "hero.cta": "अपना लिंक पाइए",
   "hero.secondary": "डेमो देखिए",
   "hero.trust1": "कभी कोई नकली सवाल नहीं",
@@ -150,7 +150,7 @@ const hi: Record<MessageKey, string> = {
   "hero.trust3": "सिर्फ़ 18+",
 
   "demo.caption": "आज़माइए। आपके फ़ॉलोअर्स यही देखेंगे।",
-  "demo.prompt": "मुझसे कुछ भी पूछो!",
+  "demo.prompt": "मुझसे कुछ भी पूछें!",
   "demo.placeholder": "अपना सवाल लिखिए…",
   "demo.send": "भेजिए",
   "demo.inbox": "इनबॉक्स",
@@ -175,8 +175,8 @@ const hi: Record<MessageKey, string> = {
   "cards.body": "हर जवाब 1080 × 1920 की इमेज बन जाता है जिस पर आपका लिंक होता है, ताकि अगला सवाल बस एक टैप दूर हो।",
   "cards.example": "उदाहरण कार्ड",
   "cards.pick": "कार्ड का स्टाइल",
-  "cards.q": "अपने छोटे रूप से क्या कहोगे?",
-  "cards.a": "तैयार होने से पहले ही शुरू कर दो।",
+  "cards.q": "कम उम्र वाले खुद से आप क्या कहेंगे?",
+  "cards.a": "पूरी तैयारी का इंतज़ार मत कीजिए।",
 
   "pledge.title": "असली सवालों का वादा",
   "pledge.intro":

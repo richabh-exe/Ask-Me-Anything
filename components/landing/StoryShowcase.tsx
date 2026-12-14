@@ -1,25 +1,29 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { StoryCanvas } from "@/components/story/StoryCanvas";
+import Image from "next/image";
 import { CREATOR_STYLES } from "@/lib/creator-art";
 import { useI18n } from "@/lib/i18n";
-import { useSiteHost } from "@/lib/client/useSiteHost";
+
+const deck = [
+  { id: "ink", name: "Ink", hi: "स्याही", swatch: "#2940D9" },
+  ...(["wave", "aura", "bloom", "sunset", "chrome"] as const).map((id) => CREATOR_STYLES.find((style) => style.id === id)!),
+];
 
 export function StoryShowcase() {
-  const host = useSiteHost();
   const { t, locale } = useI18n();
   const [active, setActive] = useState(0);
   const origin = useRef<number | null>(null);
-  const count = CREATOR_STYLES.length;
+  const count = deck.length;
   const hi = locale === "hi";
   const move = (delta: number) => setActive((index) => (index + delta + count) % count);
-  const style = CREATOR_STYLES[active];
+  const style = deck[active];
   const examples = [
     [t("cards.q"), t("cards.a")],
     hi ? ["आज किस बात ने हँसाया?", "माँ की पहली रील।"] : ["Last thing that made you smile?", "Mum sent me her first reel."],
-    hi ? ["खाली दिन कैसे बिताओगे?", "चाय, किताब और थोड़ी धूप।"] : ["Your perfect day off?", "A book, a balcony and endless chai."],
-    hi ? ["फिर कहाँ जाओगे?", "गोवा, बारिश में।"] : ["Where would you go back to?", "Goa in the rain. Every time."],
+    hi ? ["आपको प्रेरणा कहाँ से मिलती है?", "आपके सवालों से।"] : ["Where do you find ideas?", "In the comments."],
+    hi ? ["खाली दिन आप कैसे बिताएँगे?", "चाय, किताब और थोड़ी धूप।"] : ["Your perfect day off?", "A book, a balcony and endless chai."],
+    hi ? ["आप फिर कहाँ जाएँगे?", "गोवा, बारिश में।"] : ["Where would you go back to?", "Goa in the rain. Every time."],
     hi ? ["नया गाना कब आएगा?", "शुक्रवार की रात!"] : ["When’s the next single dropping?", "Friday at midnight."],
   ];
   return (
@@ -35,7 +39,7 @@ export function StoryShowcase() {
           origin.current = null;
         }}
       >
-        {CREATOR_STYLES.map((item, i) => {
+        {deck.map((item, i) => {
           const offset = (i - active + count) % count;
           const name = hi ? item.hi : item.name;
           return (
@@ -51,18 +55,14 @@ export function StoryShowcase() {
               onClick={() => move(offset || 1)}
             >
               {offset < 2 || offset === count - 1 ? (
-                <StoryCanvas
-                  kind="answer"
-                  resolution={0.6}
-                  label={name}
-                  content={{
-                    question: examples[i][0],
-                    answer: examples[i][1],
-                    template: item.id,
-                    handle: "demo",
-                    host,
-                    labels: { anonymous: t("demo.anon"), askedBy: t("ask.askedBy"), askMe: "" },
-                  }}
+                <Image
+                  unoptimized
+                  className="size-full object-cover"
+                  width={520}
+                  height={924}
+                  loading={offset === 0 ? "eager" : "lazy"}
+                  src={`/cards/examples/${locale}-${item.id}.webp`}
+                  alt={name}
                 />
               ) : null}
             </button>
@@ -118,7 +118,7 @@ export function StoryShowcase() {
           </button>
         ))}
         <div className="flex items-center gap-2">
-          {CREATOR_STYLES.map((item, i) => (
+          {deck.map((item, i) => (
             <button
               type="button"
               key={item.id}

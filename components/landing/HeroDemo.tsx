@@ -136,7 +136,7 @@ export function HeroDemo({ deskRef }: { deskRef: RefObject<HTMLElement | null> }
                 className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-0"
               >
                 <span className="block rounded-[10px] border-[5px] border-margin px-5 py-1.5 text-[2.6rem] leading-none font-extrabold text-margin stretch-wide [mix-blend-mode:multiply]">
-                  filtered
+                  {t("demo.filtered")}
                 </span>
               </div>
             </form>

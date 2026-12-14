@@ -7,7 +7,7 @@ import type { PublicProfile, Question } from "./types";
 export const SAMPLE_PROFILE: PublicProfile = {
   handle: "demo",
   displayName: "Sample page",
-  prompt: "Ask me anything about starting college",
+  prompt: "Ask me anything about making reels",
   mode: "choice",
   paused: false,
 };
@@ -18,12 +18,12 @@ export const SAMPLE_ANSWERS: Question[] = [
   {
     id: "sample-1",
     handle: "demo",
-    body: "How did you make friends in the first month?",
+    body: "How did you get comfortable on camera?",
     createdAt: 0,
     status: "answered",
     moderation: clean,
     answer: {
-      body: "I said yes to every chai invite in week one, even the awkward ones. Two of those people are still my closest friends.",
+      body: "I recorded voice notes for a friend first. When I filmed the same story later, I imagined I was talking to her.",
       template: "ink",
       isPublic: true,
       answeredAt: 3,
@@ -32,12 +32,12 @@ export const SAMPLE_ANSWERS: Question[] = [
   {
     id: "sample-2",
     handle: "demo",
-    body: "Is it okay to not know what you want to study yet?",
+    body: "What do you use for lighting?",
     createdAt: 0,
     status: "answered",
     moderation: clean,
     answer: {
-      body: "Completely. Most people I know changed plans at least once. Pick the class that makes you curious and see where it goes.",
+      body: "A window and a white sheet on the other side of my desk. The sheet bounces light back onto my face.",
       template: "notebook",
       isPublic: true,
       answeredAt: 2,
@@ -46,12 +46,12 @@ export const SAMPLE_ANSWERS: Question[] = [
   {
     id: "sample-3",
     handle: "demo",
-    body: "Hostel or PG?",
+    body: "Where do your ideas come from?",
     createdAt: 0,
     status: "answered",
     moderation: clean,
     answer: {
-      body: "Hostel for the first year if you can. You meet more people by accident than you ever will on purpose.",
+      body: "The comments. If two people ask about the same detail, it gets its own video.",
       template: "haldi",
       isPublic: true,
       answeredAt: 1,

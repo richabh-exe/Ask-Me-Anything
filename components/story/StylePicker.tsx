@@ -7,7 +7,7 @@ import type { TemplateId } from "@/lib/types";
 import { useToast } from "../ui/Toast";
 import { useI18n } from "@/lib/i18n";
 
-export function useDesign(initial: TemplateId = "aura") {
+export function useDesign(initial: TemplateId = "ink") {
   const [template, setTemplate] = useState(initial);
   const [aspect, setFormat] = useState<Format>("story");
   const [image, setPhoto] = useState<HTMLImageElement>();
@@ -21,7 +21,7 @@ export function useDesign(initial: TemplateId = "aura") {
   };
 }
 
-export function StylePicker({ design, classics = false }: { design: ReturnType<typeof useDesign>; classics?: boolean }) {
+export function StylePicker({ design }: { design: ReturnType<typeof useDesign> }) {
   const { template, setTemplate, format, setFormat, photo, setPhoto } = design;
   const { locale } = useI18n();
   const hi = locale === "hi";
@@ -31,17 +31,19 @@ export function StylePicker({ design, classics = false }: { design: ReturnType<t
 
   return (
     <div className="mt-5 grid gap-5">
-      <fieldset>
-        <legend className="mb-2 font-semibold">{hi ? "स्टाइल" : "Card style"}</legend>
-        <div className="flex flex-wrap gap-2">
-          {TEMPLATES.filter((t) => classics || isCreatorStyle(t.id)).map((t) => (
-            <button key={t.id} type="button" aria-pressed={template === t.id} onClick={() => setTemplate(t.id)} className={option}>
-              <span className="size-6 rounded-full border border-black/15" style={{ background: t.swatch }} />
-              {hi ? t.hi : t.name}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      {[true, false].map((classic) => (
+        <fieldset key={String(classic)}>
+          <legend className="mb-2 font-semibold">{classic ? (hi ? "क्लासिक" : "Classic") : hi ? "क्रिएटर" : "Creator"}</legend>
+          <div className="flex flex-wrap gap-2">
+            {TEMPLATES.filter((t) => classic !== isCreatorStyle(t.id)).map((t) => (
+              <button key={t.id} type="button" aria-pressed={template === t.id} onClick={() => setTemplate(t.id)} className={option}>
+                <span className="size-6 rounded-full border border-black/15" style={{ background: t.swatch }} />
+                {hi ? t.hi : t.name}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ))}
       {template !== "sunset" && (
         <button
           type="button"
@@ -69,7 +71,7 @@ export function StylePicker({ design, classics = false }: { design: ReturnType<t
                   if (!file) return;
                   e.target.value = "";
                   if (file.size > 12 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-                    toast("Choose a JPG, PNG or WebP under 12 MB.", "warn");
+                    toast(hi ? "12 MB से छोटी JPG, PNG या WebP फ़ाइल चुनें।" : "Choose a JPG, PNG or WebP under 12 MB.", "warn");
                     return;
                   }
                   const url = URL.createObjectURL(file);
@@ -79,7 +81,7 @@ export function StylePicker({ design, classics = false }: { design: ReturnType<t
                     await image.decode();
                     setPhoto(image);
                   } catch {
-                    toast("Couldn’t read this photo.", "warn");
+                    toast(hi ? "यह फ़ोटो खुल नहीं पाई।" : "Couldn’t read this photo.", "warn");
                   } finally {
                     URL.revokeObjectURL(url);
                   }
@@ -99,7 +101,7 @@ export function StylePicker({ design, classics = false }: { design: ReturnType<t
             {(["story", "feed"] as const).map((id) => (
               <button key={id} type="button" className={option} aria-pressed={format === id} onClick={() => setFormat(id)}>
                 <span className={`ml-1 block h-5 rounded-[3px] border-2 ${id === "story" ? "w-3" : "w-4"}`} />
-                {id === "story" ? "Story 9:16" : "Feed 4:5"}
+                {id === "story" ? (hi ? "स्टोरी 9:16" : "Story 9:16") : hi ? "फ़ीड 4:5" : "Feed 4:5"}
               </button>
             ))}
           </div>

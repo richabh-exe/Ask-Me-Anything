@@ -96,7 +96,7 @@ export interface CardContent {
 }
 
 export interface InviteContent {
-  template?: CreatorStyle;
+  template?: TemplateId;
   format?: Format;
   mode?: LinkMode;
   prompt: string;
@@ -395,13 +395,21 @@ export function drawAnswerCard(ctx: CanvasRenderingContext2D, content: CardConte
 /* ── invite card ("Ask me anything" story) ──────────────────────────── */
 
 export function drawInviteCard(ctx: CanvasRenderingContext2D, content: InviteContent, scale = 1, photo?: HTMLImageElement) {
-  if (content.template) return drawCreatorCard(ctx, content, content.template, scale, photo);
+  const style = content.template ?? "ink";
+  if (isCreatorStyle(style)) return drawCreatorCard(ctx, content, style, scale, photo);
+  const theme = THEMES[style];
   const labels = content.labels ?? { subline: inviteSubline(content.mode), sticker: "Put your link sticker here" };
   const rand = seeded(content.prompt + content.handle);
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, CARD_W, CARD_H);
-  ctx.fillStyle = C.ink;
+  ctx.fillStyle = theme.background;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
+  if (style === "chalk") chalkDust(ctx, rand);
+  if (style === "notebook") {
+    drawRules(ctx, 0, 0, CARD_W, CARD_H, 80, C.rule);
+    ctx.fillStyle = C.margin;
+    ctx.fillRect(64, 0, 3, CARD_H);
+  }
 
   // A few faint folded chits in the background, like a desk.
   for (let i = 0; i < 7; i++) {
@@ -426,42 +434,43 @@ export function drawInviteCard(ctx: CanvasRenderingContext2D, content: InviteCon
   ctx.shadowColor = "rgba(10,14,60,.35)";
   ctx.shadowBlur = 50;
   ctx.shadowOffsetY = 20;
-  ctx.fillStyle = C.white;
+  ctx.fillStyle = style === "chalk" ? C.chalk : C.white;
   tornRect(ctx, chitX, top, chitW, chitH, rand);
   ctx.fill();
   ctx.shadowColor = "transparent";
-  drawRules(ctx, chitX, top + 120, chitW, chitH - 120, 80, C.rule);
+  if (style !== "chalk") drawRules(ctx, chitX, top + 120, chitW, chitH - 120, 80, theme.chit?.rule ?? C.rule);
   ctx.fillStyle = C.margin;
   ctx.fillRect(chitX + 90, top + 8, 3, chitH - 8);
 
   setFont(ctx, "sans", 700, 40, "semi-expanded");
-  ctx.fillStyle = C.ink;
+  const accent = style === "chalk" ? C.white : style === "margin" ? "#b12546" : C.ink;
+  ctx.fillStyle = accent;
   ctx.fillText(`@${content.handle}`, chitX + 130, top + 110);
 
   setFont(ctx, "hand", 700, p.size);
-  ctx.fillStyle = C.navy;
+  ctx.fillStyle = style === "chalk" ? "#ffe58a" : C.navy;
   p.lines.forEach((line, i) => ctx.fillText(line, chitX + 130, top + 200 + p.size * 0.9 + i * p.lineHeight));
 
   const stickerY = top + 200 + p.lines.length * p.lineHeight + 110;
-  ctx.strokeStyle = C.ink;
+  ctx.strokeStyle = accent;
   ctx.lineWidth = 4;
   ctx.setLineDash([16, 12]);
   roundRect(ctx, chitX + 130, stickerY, chitW - 220, 150, 75);
   ctx.stroke();
   ctx.setLineDash([]);
   setFont(ctx, "sans", 600, 34);
-  ctx.fillStyle = "rgba(41,64,217,.8)";
+  ctx.fillStyle = accent;
   ctx.textAlign = "center";
-  ctx.fillText(labels.sticker, chitX + 130 + (chitW - 220) / 2, stickerY + 88);
+  ctx.fillText(labels.sticker, chitX + 130 + (chitW - 220) / 2, stickerY + 88, chitW - 264);
   ctx.textAlign = "left";
   ctx.restore();
 
   setFont(ctx, "sans", 600, 38);
-  ctx.fillStyle = "rgba(255,255,255,.9)";
+  ctx.fillStyle = theme.answer;
   ctx.textAlign = "center";
   ctx.fillText(labels.subline, CARD_W / 2, SAFE_BOTTOM - 170);
   ctx.textAlign = "left";
-  drawPill(ctx, THEMES.ink, `${content.host}/@${content.handle}`, SAFE_BOTTOM - 70);
+  drawPill(ctx, theme, `${content.host}/@${content.handle}`, SAFE_BOTTOM - 70);
 }
 
 /* ── export ──────────────────────────────────────────────────────────── */
